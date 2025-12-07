@@ -1,0 +1,132 @@
+.container {
+    height: 100vh;
+    width: 100%;
+    background: linear-gradient(180deg, #00070d, #0066ff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Glass Card */
+.card {
+    width: 350px;
+    padding: 40px 30px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    transform-style: preserve-3d;
+    transition: 0.3s;
+    position: relative;
+    color: white;
+
+    h2 {
+        margin-bottom: 20px;
+        text-align: center;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+        display: flex;
+        flex-direction: column;
+
+        label {
+            margin-bottom: 6px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        input {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 8px;
+            color: white;
+            outline: none;
+            font-size: 14px;
+            transition: 0.3s;
+
+            &:focus {
+                border-color: #fff;
+                background: rgba(255, 255, 255, 0.25);
+            }
+        }
+    }
+
+    .image-upload {
+        margin-bottom: 15px;
+        text-align: center;
+
+        img {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            margin-bottom: 10px;
+        }
+
+        input[type="file"] {
+            font-size: 14px;
+            color: #fff;
+        }
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        background-color: white;
+        border-radius: 8px;
+        border: none;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: 0.3s;
+        color: #3da6e7;
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.35);
+            color: white;
+        }
+    }
+
+    .logo {
+        width: 100px;
+        position: absolute;
+        top: -50px;
+        right: -40px;
+        transform: translateZ(40px);
+        pointer-events: none;
+    }
+
+    .login-box {
+        margin-top: 15px;
+        text-align: center;
+        color: #fff;
+        font-size: 14px;
+
+        a {
+            color: #fff;
+            margin-left: 5px;
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: 500;
+
+            &:hover {
+                color: #d6eaff;
+            }
+        }
+    }
+
+    .error {
+        margin-top: 12px;
+        background: rgba(255, 0, 0, 0.25);
+        padding: 10px;
+        border-radius: 8px;
+        text-align: center;
+        color: #fff;
+        font-size: 13px;
+    }
+}

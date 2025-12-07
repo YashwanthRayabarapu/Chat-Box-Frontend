@@ -1,0 +1,16 @@
+<div class="chat-container">
+    <div class="messages" #scrollContainer>
+        <div class="message" *ngFor="let msg of messages">
+            <strong>User {{ msg.senderId }}:</strong>
+            <span>{{ msg.content }}</span>
+            <small class="time">{{ msg.timestamp || '' }}</small>
+        </div>
+    </div>
+
+    <div class="input-box">
+        <input type="text" [(ngModel)]="messageInput" placeholder="Type a message..." id="messageInput"
+            (keyup.enter)="send()">
+        <button (click)="send()" title="Add User">Send</button>
+    </div>
+
+</div>

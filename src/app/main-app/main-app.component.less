@@ -1,0 +1,32 @@
+@import "../styles.less";
+
+.main {
+    height: @viewport-height;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.header-section {
+    height: @default-header;
+    border-radius: 10px;
+    box-shadow: 0 0 1px #070d1a45, 0 3px 14px #040c1d17, 0 1px 1px #040a150a !important;
+    flex-shrink: 0;
+    min-height: 40px;
+    background: linear-gradient(to right, #30cfd0, #8f39f7);
+}
+
+.body-section {
+    height: calc(@viewport-height - @default-header);
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    overflow: hidden;
+}
+
+.sidebar-style {
+    width: 25%;
+    padding-right: 5px;
+    display: flex;
+    flex-direction: column;
+}

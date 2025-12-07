@@ -1,0 +1,46 @@
+<div class="container">
+    <div class="card">
+
+        <!-- Floating image (optional) -->
+        <img src="assets/logo.png" class="logo" alt="logo" />
+
+        <h2>Register</h2>
+
+        <form (ngSubmit)="register()">
+
+            <div class="form-group">
+                <label>Name *</label>
+                <input type="text" [(ngModel)]="name" name="name" required />
+            </div>
+
+            <div class="form-group">
+                <label>Mobile Number *</label>
+                <input type="text" [(ngModel)]="mobile" name="mobile" required />
+            </div>
+
+            <div class="form-group">
+                <label>Email (optional)</label>
+                <input type="email" [(ngModel)]="email" name="email" />
+            </div>
+
+            <!-- Profile Image Optional -->
+            <div class="image-upload">
+                <img *ngIf="previewImage" [src]="previewImage" alt="profile" />
+                <input type="file" (change)="onImageChange($event)" />
+            </div>
+
+            <button type="submit">Register</button>
+
+            <div class="login-box">
+                <span>Already have an account?</span>
+                <a (click)="goToLogin()">Login</a>
+            </div>
+
+            <div *ngIf="errorMessage" class="error">
+                {{ errorMessage }}
+            </div>
+
+        </form>
+
+    </div>
+</div>

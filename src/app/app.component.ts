@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { AuthService } from './Bindass/services/AuthService';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
@@ -6,8 +7,11 @@ import { RouterOutlet } from '@angular/router';
   standalone: true,
   imports: [RouterOutlet],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.less'
+  styleUrl: './app.component.less',
 })
 export class AppComponent {
-  title = 'Angular-Training';
+  title = 'Chat-Box-UI';
+
+  constructor(private auth: AuthService) {
+  }
 }

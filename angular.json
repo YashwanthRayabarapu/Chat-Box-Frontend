@@ -30,9 +30,13 @@
               "src/assets"
             ],
             "styles": [
+              "@angular/material/prebuilt-themes/deeppurple-amber.css",
               "src/styles.less"
             ],
-            "scripts": [],
+            "stylePreprocessorOptions": {
+              "includePaths": [ "src" ]
+            },
+            "scripts": [ ],
             "server": "src/main.server.ts",
             "prerender": true,
             "ssr": {
@@ -95,9 +99,10 @@
               "src/assets"
             ],
             "styles": [
+              "@angular/material/prebuilt-themes/deeppurple-amber.css",
               "src/styles.less"
             ],
-            "scripts": []
+            "scripts": [ ]
           }
         }
       }
