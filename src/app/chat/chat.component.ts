@@ -25,7 +25,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   wsSub!: Subscription;
   roomSub!: StompSubscription;
 
-  senderId!: number;
+  senderId!: number | string;
 
   constructor(
     private auth: AuthService,

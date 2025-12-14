@@ -6,31 +6,24 @@ import { catchError, Observable, throwError } from "rxjs";
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
 
-    constructor(private authService: AuthService) { }
+  constructor(private auth: AuthService) {}
 
-    intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+  intercept(req: HttpRequest<any>, next: HttpHandler) {
+    const token = this.auth.getToken();
 
-        const token = this.authService.getToken();
+    const authReq = token
+      ? req.clone({
+        setHeaders: { Authorization: `Bearer ${token}` }
+      })
+      : req;
 
-        // Attach token if available
-        let authReq = req;
-        if (token) {
-            authReq = req.clone({
-                setHeaders: {
-                    Authorization: `Bearer ${token}`
-                }
-            });
+    return next.handle(authReq).pipe(
+      catchError(err => {
+        if (err.status === 401) {
+          this.auth.logout();
         }
-
-        return next.handle(authReq).pipe(
-            catchError((error: HttpErrorResponse) => {
-
-                if (error.status === 401) {
-                    this.authService.logout();
-                }
-
-                return throwError(() => error);
-            })
-        );
-    }
+        return throwError(() => err);
+      })
+    );
+  }
 }

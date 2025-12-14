@@ -2,7 +2,7 @@
     <div class="card">
         <h2>Login</h2>
 
-        <form #loginForm="ngForm" (ngSubmit)="login(loginForm, $event)">
+        <form #loginForm="ngForm" (ngSubmit)="login(loginForm)" method="post">
 
             <div class="form-group">
                 <label>Usaername</label>
@@ -27,7 +27,7 @@
 
         <div class="register-box" style="justify-content: space-between;">
             <span>Don't have an account?</span>
-            <a (click)="goToRegister()">Register</a>
+          <a routerLink="/register">Register</a>
         </div>
     </div>
 </div>

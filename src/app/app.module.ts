@@ -3,8 +3,8 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './Bindass/services/AuthInterceptor';
 import { AuthService } from './Bindass/services/AuthService';
 
-export function initAuth(authService: AuthService) {
-    return () => authService.init();
+export function initAuth(auth: AuthService) {
+  return () => auth.devAutoLogin();
 }
 
 @NgModule({
