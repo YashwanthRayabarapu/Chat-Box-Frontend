@@ -1,39 +1,49 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
-import { FormsModule, NgForm } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../Bindass/services/AuthService';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule, RouterModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.less']
 })
 export class LoginComponent {
-  username = '';
-  password = '';
+  loginForm: FormGroup;
   errorMessage = '';
 
-  constructor(private auth: AuthService, private router: Router) { }
+  constructor(
+    private auth: AuthService,
+    private router: Router,
+    private fb: FormBuilder
+  ) {
+    this.loginForm = this.fb.group({
+      username: ['', [Validators.required, Validators.minLength(4)]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
+    });
+  }
 
-  login(form: NgForm, event: Event) {
-    event?.preventDefault();
+  login(): void {
+    console.log('[LOGIN] submit triggered');
 
-    if (form.invalid) {
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
       this.errorMessage = 'Please fill out the form correctly.';
       return;
     }
 
     this.errorMessage = '';
+    const { username, password } = this.loginForm.value;
 
-    this.auth.login(this.username, this.password).subscribe({
-      next: (res) => {
+    this.auth.login(username, password).subscribe({
+      next: (res: { user: any; token: string }) => {
         this.auth.setAuthData(res.user, res.token);
+
+        this.loginForm.reset();
         this.router.navigate(['/chat']);
-        this.username = '';
-        this.password = '';
       },
       error: () => {
         this.errorMessage = 'Invalid username or password.';
@@ -41,8 +51,12 @@ export class LoginComponent {
     });
   }
 
-  goToRegister() {
-    console.log('Navigating to Register page');
+  goToRegister(): void {
     this.router.navigate(['/register']);
+  }
+
+  isInvalid(controlName: string): boolean {
+    const control = this.loginForm.get(controlName);
+    return !!control && control.invalid && (control.touched || control.dirty);
   }
 }

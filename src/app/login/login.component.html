@@ -2,21 +2,25 @@
     <div class="card">
         <h2>Login</h2>
 
-        <form #loginForm="ngForm" (ngSubmit)="login(loginForm, $event)">
+        <form [formGroup]="loginForm" (ngSubmit)="login()" method="post">
 
             <div class="form-group">
                 <label>Usaername</label>
-                <input type="text" name="username" [(ngModel)]="username" required minlength="4"
-                    #usernameInput="ngModel" />
+                <input type="text" formControlName="username" autocomplete="username" />
+                <div *ngIf="isInvalid('username')" class="error">
+                    Username must be at least 4 characters.
+                </div>
             </div>
 
             <div class="form-group">
                 <label>Password</label>
-                <input type="password" name="password" [(ngModel)]="password" required minlength="6"
-                     #passwordInput="ngModel" />
+                <input type="password" formControlName="password" autocomplete="current-password" />
+                <div *ngIf="isInvalid('password')" class="error">
+                    Password must be at least 6 characters.
+                </div>
             </div>
 
-            <button type="submit">
+            <button type="submit" [disabled]="loginForm.invalid">
                 Login
             </button>
 
@@ -27,7 +31,7 @@
 
         <div class="register-box" style="justify-content: space-between;">
             <span>Don't have an account?</span>
-            <a (click)="goToRegister()">Register</a>
+            <a routerLink="/register">Register</a>
         </div>
     </div>
 </div>

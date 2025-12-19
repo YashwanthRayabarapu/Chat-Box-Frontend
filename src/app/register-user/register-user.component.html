@@ -1,46 +1,61 @@
 <div class="container">
-    <div class="card">
+  <div class="card">
 
-        <!-- Floating image (optional) -->
-        <img src="assets/logo.png" class="logo" alt="logo" />
+    <img src="assets/logo.png" class="logo" alt="logo" />
 
-        <h2>Register</h2>
+    <h2>Register</h2>
 
-        <form (ngSubmit)="register()">
+    <form (ngSubmit)="register()">
 
-            <div class="form-group">
-                <label>Name *</label>
-                <input type="text" [(ngModel)]="name" name="name" required />
-            </div>
+      <div class="form-group">
+        <label>Name *</label>
+        <input
+          type="text"
+          name="name"
+          [(ngModel)]="name"
+          required
+        />
+      </div>
 
-            <div class="form-group">
-                <label>Mobile Number *</label>
-                <input type="text" [(ngModel)]="mobile" name="mobile" required />
-            </div>
+      <div class="form-group">
+        <label>Mobile Number *</label>
+        <input
+          type="text"
+          name="mobile"
+          [(ngModel)]="mobile"
+          required
+        />
+      </div>
 
-            <div class="form-group">
-                <label>Email (optional)</label>
-                <input type="email" [(ngModel)]="email" name="email" />
-            </div>
+      <div class="form-group">
+        <label>Email (optional)</label>
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+        />
+      </div>
 
-            <!-- Profile Image Optional -->
-            <div class="image-upload">
-                <img *ngIf="previewImage" [src]="previewImage" alt="profile" />
-                <input type="file" (change)="onImageChange($event)" />
-            </div>
+      <div class="image-upload">
+        <label> UpLoad Profile Image (optional)</label>
+        <img *ngIf="previewImage" [src]="previewImage" alt="profile" />
+        <input type="file" (change)="onImageChange($event)" />
+      </div>
 
-            <button type="submit">Register</button>
+      <button type="submit">Register</button>
 
-            <div class="login-box">
-                <span>Already have an account?</span>
-                <a (click)="goToLogin()">Login</a>
-            </div>
+      <!-- IMPORTANT: outside submit flow -->
+      <div class="login-box">
+        <span>Already have an account?</span>
 
-            <div *ngIf="errorMessage" class="error">
-                {{ errorMessage }}
-            </div>
+        <!-- BEST PRACTICE -->
+        <a routerLink="/login">Login</a>
+      </div>
 
-        </form>
+      <div *ngIf="errorMessage" class="error">
+        {{ errorMessage }}
+      </div>
 
-    </div>
+    </form>
+  </div>
 </div>
