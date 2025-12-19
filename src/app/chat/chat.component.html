@@ -2,7 +2,7 @@
     <div class="messages" #scrollContainer>
         <div class="message" *ngFor="let msg of messages">
             <strong>User {{ msg.senderId }}:</strong>
-            <span>{{ msg.content }}</span>
+            <span>{{ msg.content }}</span><!-- use [innerHTML]="msg.content" -->
             <small class="time">{{ msg.timestamp || '' }}</small>
         </div>
     </div>

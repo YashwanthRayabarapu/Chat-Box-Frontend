@@ -1,40 +1,51 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import {Router, RouterModule} from '@angular/router';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-register-user',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './register-user.component.html',
   styleUrls: ['./register-user.component.less']
 })
 export class RegisterUserComponent {
 
-  name = '';
-  mobile = '';
-  email = '';
+  registerForm: FormGroup;
   previewImage: string | null = null;
   errorMessage = '';
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private fb: FormBuilder
+  ) {
+    this.registerForm = this.fb.group({
+      name: ['', [Validators.required, Validators.minLength(2)]],
+      mobile: ['', [Validators.required, Validators.pattern(/^[0-9]{8,15}$/)]],
+      email: ['', [Validators.email]],
+      // image is handled separately via FileReader; can be extended to file upload later
+    });
+  }
 
   register(): void {
     console.log('[REGISTER] submit triggered');
 
-    if (!this.name || !this.mobile) {
-      this.errorMessage = 'Name and Mobile Number are required.';
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched();
+      this.errorMessage = 'Please fill out the form correctly.';
       return;
     }
 
     this.errorMessage = '';
 
-    // TODO: Call register API
+    const { name, mobile, email } = this.registerForm.value;
+
+    // TODO: Call register API securely with these values.
     console.log('Registering user:', {
-      name: this.name,
-      mobile: this.mobile,
-      email: this.email
+      name,
+      mobile,
+      email
     });
 
     // Optional: redirect to login after success

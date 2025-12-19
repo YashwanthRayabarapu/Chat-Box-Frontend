@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { Client, IMessage, Stomp } from '@stomp/stompjs';
+import { Client, IMessage } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { BehaviorSubject } from 'rxjs';
 import { AuthService } from './AuthService';
+import { environment } from '../../environments/environment';
 
 @Injectable({
     providedIn: 'root'
@@ -21,12 +22,15 @@ export class WebSocketService {
             return;
         }
 
-        const socket = new SockJS(
-            `http://localhost:8080/chatBox?token=${token}`
-        );
-
-        this.stompClient = Stomp.over(socket);
-        this.stompClient.reconnectDelay = 3000;
+        // Use STOMP headers instead of putting the token in the URL.
+        this.stompClient = new Client({
+            // SockJS factory keeps compatibility with the backend endpoint.
+            webSocketFactory: () => new SockJS(environment.wsUrl),
+            reconnectDelay: 3000,
+            connectHeaders: {
+                Authorization: `Bearer ${token}`
+            }
+        });
 
         this.stompClient.onConnect = () => {
             this.connected$.next(true);

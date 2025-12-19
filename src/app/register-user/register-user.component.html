@@ -5,35 +5,30 @@
 
     <h2>Register</h2>
 
-    <form (ngSubmit)="register()">
+    <form [formGroup]="registerForm" (ngSubmit)="register()">
 
       <div class="form-group">
         <label>Name *</label>
-        <input
-          type="text"
-          name="name"
-          [(ngModel)]="name"
-          required
-        />
+        <input type="text" formControlName="name" autocomplete="name" />
+        <div *ngIf="registerForm.get('name')?.invalid && registerForm.get('name')?.touched" class="error">
+          Name is required and must be at least 2 characters.
+        </div>
       </div>
 
       <div class="form-group">
         <label>Mobile Number *</label>
-        <input
-          type="text"
-          name="mobile"
-          [(ngModel)]="mobile"
-          required
-        />
+        <input type="text" formControlName="mobile" autocomplete="tel" />
+        <div *ngIf="registerForm.get('mobile')?.invalid && registerForm.get('mobile')?.touched" class="error">
+          Enter a valid mobile number (8–15 digits).
+        </div>
       </div>
 
       <div class="form-group">
         <label>Email (optional)</label>
-        <input
-          type="email"
-          name="email"
-          [(ngModel)]="email"
-        />
+        <input type="email" formControlName="email" autocomplete="email" />
+        <div *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched" class="error">
+          Enter a valid email address.
+        </div>
       </div>
 
       <div class="image-upload">
@@ -42,7 +37,7 @@
         <input type="file" (change)="onImageChange($event)" />
       </div>
 
-      <button type="submit">Register</button>
+      <button type="submit" [disabled]="registerForm.invalid">Register</button>
 
       <!-- IMPORTANT: outside submit flow -->
       <div class="login-box">
