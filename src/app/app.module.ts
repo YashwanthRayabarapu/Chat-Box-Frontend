@@ -1,26 +1,11 @@
-import { APP_INITIALIZER, NgModule } from '@angular/core';
-import { HTTP_INTERCEPTORS } from '@angular/common/http';
-import { AuthInterceptor } from './Bindass/services/AuthInterceptor';
-import { AuthService } from './Bindass/services/AuthService';
+import { NgModule } from '@angular/core';
 
-export function initAuth(auth: AuthService) {
-  return () => auth.devAutoLogin();
-}
-
-@NgModule({
-    providers: [
-        {
-            provide: APP_INITIALIZER,
-            useFactory: initAuth,
-            deps: [AuthService],
-            multi: true
-        },
-        {
-            provide: HTTP_INTERCEPTORS,
-            useClass: AuthInterceptor,
-            multi: true
-        }
-    ]
-})
+/**
+ * Legacy AppModule kept only for compatibility with older tooling.
+ * The app is now fully standalone and bootstrapped via `main.ts` + `app.config.ts`.
+ * All global providers (router, HTTP client, interceptors, initializers)
+ * are configured in `app.config.ts`, not here.
+ */
+@NgModule({})
 export class AppModule { }
 
