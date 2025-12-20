@@ -1,48 +1,101 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import {Router, RouterModule} from '@angular/router';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
+import { AuthService } from '../Bindass/services/AuthService';
 
 @Component({
   selector: 'app-register-user',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './register-user.component.html',
   styleUrls: ['./register-user.component.less']
 })
 export class RegisterUserComponent {
 
-  name = '';
-  mobile = '';
-  email = '';
+  registerForm: FormGroup;
   previewImage: string | null = null;
   errorMessage = '';
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private fb: FormBuilder,
+    private auth: AuthService
+  ) {
+    this.registerForm = this.fb.group({
+      name: ['', [Validators.required, Validators.minLength(2)]],
+      username: ['', [Validators.required, Validators.minLength(4)]],
+      mobile: ['', [Validators.required, Validators.pattern(/^[0-9]{8,15}$/)]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
+      confirmPassword: ['', [Validators.required]],
+      email: ['', [Validators.email]],
+      // image is handled separately via FileReader; can be extended to file upload later
+    }, { validators: this.passwordMatchValidator.bind(this) });
+  }
+
+  passwordMatchValidator(form: FormGroup) {
+    const password = form.get('password');
+    const confirmPassword = form.get('confirmPassword');
+
+    if (!password || !confirmPassword) {
+      return null;
+    }
+
+    const mismatch = password.value && confirmPassword.value && password.value !== confirmPassword.value;
+
+    if (mismatch) {
+      confirmPassword.setErrors({ ...confirmPassword.errors, passwordMismatch: true });
+      return { passwordMismatch: true };
+    } else {
+      // Clear passwordMismatch error if passwords match
+      if (confirmPassword.hasError('passwordMismatch')) {
+        const errors = { ...confirmPassword.errors };
+        delete errors['passwordMismatch'];
+        confirmPassword.setErrors(Object.keys(errors).length > 0 ? errors : null);
+      }
+    }
+    return null;
+  }
 
   register(): void {
     console.log('[REGISTER] submit triggered');
 
-    if (!this.name || !this.mobile) {
-      this.errorMessage = 'Name and Mobile Number are required.';
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched();
+      this.errorMessage = 'Please fill out the form correctly.';
       return;
     }
 
     this.errorMessage = '';
 
-    // TODO: Call register API
-    console.log('Registering user:', {
-      name: this.name,
-      mobile: this.mobile,
-      email: this.email
-    });
+    const { name, username, mobile, password } = this.registerForm.value;
 
-    // Optional: redirect to login after success
-    this.router.navigate(['/login']);
+    this.auth.register(mobile, username, name, password).subscribe({
+      next: (res: { user: any; token: string }) => {
+        this.auth.setAuthData(res.user, res.token);
+        this.registerForm.reset();
+        this.router.navigate(['/chat-box-app']);
+      },
+      error: (err) => {
+        console.error('[REGISTER ERROR]', err);
+        if (err.error?.message) {
+          this.errorMessage = err.error.message;
+        } else if (err.status === 409) {
+          this.errorMessage = 'Username or phone number already exists.';
+        } else {
+          this.errorMessage = 'Registration failed. Please try again.';
+        }
+      }
+    });
   }
 
   goToLogin(): void {
     this.router.navigate(['/login']);
+  }
+
+  isInvalid(controlName: string): boolean {
+    const control = this.registerForm.get(controlName);
+    return !!control && control.invalid && (control.touched || control.dirty);
   }
 
   onImageChange(event: Event): void {

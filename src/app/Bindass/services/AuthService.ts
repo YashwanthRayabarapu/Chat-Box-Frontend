@@ -1,10 +1,9 @@
-import {environment} from "../../environments/environment";
-import {Inject, Injectable, PLATFORM_ID} from "@angular/core";
-import {BehaviorSubject} from "rxjs";
-import {HttpClient} from "@angular/common/http";
-import {Router} from "@angular/router";
-import {isPlatformBrowser} from "@angular/common";
-import {AuthUser} from "../../models/AuthUser";
+import { environment } from "../../environments/environment";
+import { Injectable } from "@angular/core";
+import { BehaviorSubject } from "rxjs";
+import { HttpClient } from "@angular/common/http";
+import { Router } from "@angular/router";
+import { AuthUser } from "../../models/AuthUser";
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -15,15 +14,8 @@ export class AuthService {
 
   constructor(
     private http: HttpClient,
-    private router: Router,
-    @Inject(PLATFORM_ID) private platformId: Object
-  ) {
-    this.restoreSession();
-  }
-
-  private isBrowser(): boolean {
-    return isPlatformBrowser(this.platformId);
-  }
+    private router: Router
+  ) {}
 
   /* ---------------- AUTH ---------------- */
 
@@ -34,24 +26,21 @@ export class AuthService {
     );
   }
 
+  register(phoneNumber: string, username: string, displayName: string, password: string) {
+    return this.http.post<{ user: AuthUser; token: string }>(
+      `${environment.apiUrl}/auth/register`,
+      { phoneNumber, username, displayName, password }
+    );
+  }
+
   setAuthData(user: AuthUser, token: string) {
     this.userSubject.next(user);
     this.token = token;
-
-    if (this.isBrowser()) {
-      localStorage.setItem('USER', JSON.stringify(user));
-      localStorage.setItem('TOKEN', token);
-    }
   }
 
   logout() {
     this.userSubject.next(null);
     this.token = null;
-
-    if (this.isBrowser()) {
-      localStorage.clear();
-    }
-
     this.router.navigate(['/login']);
   }
 
@@ -63,27 +52,15 @@ export class AuthService {
     return this.token;
   }
 
-  /* ---------------- SESSION ---------------- */
-
-  private restoreSession() {
-    if (!this.isBrowser()) return;
-
-    const user = localStorage.getItem('USER');
-    const token = localStorage.getItem('TOKEN');
-
-    if (user && token) {
-      this.userSubject.next(JSON.parse(user));
-      this.token = token;
-    }
-  }
-
   /* ---------------- DEV AUTO LOGIN ---------------- */
 
   devAutoLogin() {
     if (
       environment.production ||
       !environment.devAutoLogin ||
-      this.isLoggedIn()
+      this.isLoggedIn() ||
+      typeof window === 'undefined' ||
+      window.location.hostname !== 'localhost'
     ) return;
 
     console.warn('[DEV] Auto-login enabled');
