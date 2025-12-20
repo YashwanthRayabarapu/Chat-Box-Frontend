@@ -26,6 +26,13 @@ export class AuthService {
     );
   }
 
+  register(phoneNumber: string, username: string, displayName: string, password: string) {
+    return this.http.post<{ user: AuthUser; token: string }>(
+      `${environment.apiUrl}/auth/register`,
+      { phoneNumber, username, displayName, password }
+    );
+  }
+
   setAuthData(user: AuthUser, token: string) {
     this.userSubject.next(user);
     this.token = token;
