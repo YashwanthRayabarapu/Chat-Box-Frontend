@@ -1,11 +1,15 @@
 .chat-container {
-    border: 1px solid #ccc;
-    padding: 15px;
-    border-radius: 8px;
+    display: flex;
+        flex-direction: column;
+        height: 100%;
+        /* fills content-panel */
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
 }
 
 .messages {
-    height: 300px;
+    flex: 1;
     overflow-y: auto;
     padding: 10px;
     border: 1px solid #efefef;

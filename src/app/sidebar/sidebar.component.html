@@ -1,8 +1,33 @@
-<div class="sidebar-Top-Section">
-    <p>top-section</p>
-    <button mat-raised-button class="add-user" title="add-user" (click)="openForm()"></button>
-</div>
-
 <div class="sidebar">
-    <p>sidebar-lower section</p>
+
+  <!-- Top Section -->
+  <div class="sidebar-top">
+    <span class="sidebar-title">Chat</span>
+    <button style="border: none; background-color: #fff;" mat-icon-button class="add-user" (click)="openForm()">
+      <mat-icon>chat_bubble_outline</mat-icon>
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="sidebar-filters">
+    <button class="filter active">Unread</button>
+    <button class="filter">Channels</button>
+    <button class="filter">Chats</button>
+  </div>
+
+  <!-- Chat List -->
+  <div class="sidebar-section">
+    <p class="section-title">Favorites</p>
+
+    <div class="chat-item">
+      <img src="assets/avatar1.png" />
+      <span>Yashwanth</span>
+    </div>
+
+    <div class="chat-item">
+      <mat-icon class="group-icon">groups</mat-icon>
+      <span>Design team</span>
+    </div>
+  </div>
+
 </div>

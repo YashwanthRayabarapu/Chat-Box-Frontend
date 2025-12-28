@@ -43,7 +43,7 @@ export class LoginComponent {
         this.auth.setAuthData(res.user, res.token);
 
         this.loginForm.reset();
-        this.router.navigate(['/chat']);
+        this.router.navigate(['/chat-box-app']);
       },
       error: () => {
         this.errorMessage = 'Invalid username or password.';

@@ -9,7 +9,7 @@ import {MainAppComponent} from "./main-app/main-app.component";
 export const routes: Routes = [
 
   /* ---------- Public Routes ---------- */
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: '', redirectTo: 'chat-box-app', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterUserComponent },
 
@@ -22,9 +22,8 @@ export const routes: Routes = [
   {
     path: 'chat-box-app',
     component: MainAppComponent,
-    canActivate: [AuthGuard]
   },
 
   /* ---------- Fallback ---------- */
-  { path: '**', redirectTo: 'login' }
+  { path: '**', redirectTo: 'chat-box-app' }
 ];
