@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
-import {forkJoin, Subject, filter, takeUntil, tap, Observable, finalize, concatMap, switchMap} from 'rxjs';
+import {forkJoin, Subject, filter, takeUntil, tap, Observable, finalize, switchMap, catchError, of} from 'rxjs';
 
 import { FormDialogComponent } from '../form-dialog/form-dialog.component';
 import {ApiService} from "../services/api.service";
@@ -21,6 +21,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   groups: any[] = [];
   recentChats: any[] = [];
   loading = false;
+  errorMessage: string | null = null;
 
   private destroy$ = new Subject<void>();
   private currentUserId!: string;
@@ -39,7 +40,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
         filter((user): user is AuthUser => !!user),
         tap((user) => {
           this.currentUserId = user.id;
-
         }),
         switchMap(() => this.loadSidebarData())
       )
@@ -48,23 +48,58 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   loadSidebarData(): Observable<any> {
     this.loading = true;
-    return forkJoin([this.getFriends(), this.getChatRooms()])
+    this.errorMessage = null;
+    
+    return forkJoin({
+      friends: this.getFriends(),
+      chatRooms: this.getChatRooms()
+    }).pipe(
+      tap({
+        next: () => {
+          // Success - data already set in tap operators of individual observables
+        },
+        error: (error) => {
+          console.error('[SidebarComponent] Failed to load sidebar data:', error);
+          this.errorMessage = 'Failed to load chats. Please try again.';
+        }
+      }),
+      finalize(() => {
+        this.loading = false;
+      }),
+      catchError((error) => {
+        // Return empty result to prevent breaking the stream
+        return of({ friends: [], chatRooms: [] });
+      })
+    );
   }
 
   getFriends(): Observable<any> {
     return this.apiService.getFriends(this.currentUserId).pipe(
       tap((response) => {
-        this.users = response;
+        this.users = response || [];
+      }),
+      catchError((error) => {
+        console.error('[SidebarComponent] Failed to load friends:', error);
+        this.users = [];
+        return of([]);
       })
-    )
+    );
   }
 
   getChatRooms(): Observable<any> {
-    return      this.apiService.getUserChatRooms(this.currentUserId).pipe(
+    return this.apiService.getUserChatRooms(this.currentUserId).pipe(
       tap((chatRooms) => {
-        this.groups = chatRooms.filter((r: any) => r.type === 'GROUP');
-        this.recentChats = chatRooms.filter((r: any) => r.type === 'PRIVATE');      })
-    )
+        const rooms = chatRooms || [];
+        this.groups = rooms.filter((r: any) => r.type === 'GROUP');
+        this.recentChats = rooms.filter((r: any) => r.type === 'PRIVATE');
+      }),
+      catchError((error) => {
+        console.error('[SidebarComponent] Failed to load chat rooms:', error);
+        this.groups = [];
+        this.recentChats = [];
+        return of([]);
+      })
+    );
   }
 
   openForm(): void {

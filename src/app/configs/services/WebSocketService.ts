@@ -16,20 +16,24 @@ export class WebSocketService {
     constructor(private auth: AuthService) { }
 
     connect() {
-        const token = this.auth.getToken();
-        if (!token) {
-            console.warn("No token – websocket not connected");
+        // Check if user is logged in (token is in httpOnly cookie)
+        if (!this.auth.isLoggedIn()) {
+            console.warn("User not logged in – websocket not connected");
             return;
         }
 
-        // Use STOMP headers instead of putting the token in the URL.
+        // SockJS automatically sends cookies (including httpOnly auth cookie) with the connection
+        // The backend should extract the token from cookies during WebSocket handshake
         this.stompClient = new Client({
             // SockJS factory keeps compatibility with the backend endpoint.
-            webSocketFactory: () => new SockJS(environment.wsUrl),
+            webSocketFactory: () => {
+                // SockJS will automatically include cookies in the connection
+                return new SockJS(environment.wsUrl);
+            },
             reconnectDelay: 3000,
-            connectHeaders: {
-                Authorization: `Bearer ${token}`
-            }
+            // Note: Token is in httpOnly cookie, so we can't set Authorization header here
+            // Backend needs to extract token from cookies during WebSocket handshake
+            connectHeaders: {}
         });
 
         this.stompClient.onConnect = () => {

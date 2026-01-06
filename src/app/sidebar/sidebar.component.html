@@ -23,6 +23,10 @@
       <div class="loading">
         Loading chats....
       </div>
+    } @else if (errorMessage) {
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
     } @else {
       <ng-container>
         @for (user of users; track $index) {

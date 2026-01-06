@@ -20,7 +20,8 @@ export class ApiService {
   }): Observable<any> {
     return this.http.post(
       `${this.baseUrl}/ChatRoom/create/group`,
-      payload
+      payload,
+      { withCredentials: true }
     );
   }
 
@@ -33,14 +34,15 @@ export class ApiService {
     return this.http.post(
       `${this.baseUrl}/ChatRoom/create/privateChat`,
       null,
-      { params }
+      { params, withCredentials: true }
     );
   }
 
   // 3. Get chat rooms for user
   getUserChatRooms(currentUserId: string): Observable<any> {
     return this.http.get(
-      `${this.baseUrl}/ChatRoom/user/${currentUserId}`
+      `${this.baseUrl}/ChatRoom/user/${currentUserId}`,
+      { withCredentials: true }
     );
   }
 
@@ -50,14 +52,15 @@ export class ApiService {
 
     return this.http.get(
       `${this.baseUrl}/ChatRoom/${chatRoomId}`,
-      { params }
+      { params, withCredentials: true }
     );
   }
 
   // 5. Get friends
   getFriends(currentUserId: string): Observable<any> {
     return this.http.get(
-      `${this.baseUrl}/users/${currentUserId}/friends`
+      `${this.baseUrl}/users/${currentUserId}/friends`,
+      { withCredentials: true }
     );
   }
 
@@ -65,14 +68,16 @@ export class ApiService {
   addFriend(currentUserId: string, phoneNumber: string): Observable<any> {
     return this.http.post(
       `${this.baseUrl}/users/${currentUserId}/friends`,
-      { phoneNumber }
+      { phoneNumber },
+      { withCredentials: true }
     );
   }
 
   // 7. Check friendship
   checkFriendship(viewerId: string, targetId: string): Observable<any> {
     return this.http.get(
-      `${this.baseUrl}/users/${viewerId}/friend/${targetId}`
+      `${this.baseUrl}/users/${viewerId}/friend/${targetId}`,
+      { withCredentials: true }
     );
   }
 
@@ -83,7 +88,8 @@ export class ApiService {
   }): Observable<any> {
     return this.http.post(
       `${this.baseUrl}/auth/login`,
-      payload
+      payload,
+      { withCredentials: true }
     );
   }
 
@@ -96,7 +102,8 @@ export class ApiService {
   }): Observable<any> {
     return this.http.post(
       `${this.baseUrl}/auth/register`,
-      payload
+      payload,
+      { withCredentials: true }
     );
   }
 }

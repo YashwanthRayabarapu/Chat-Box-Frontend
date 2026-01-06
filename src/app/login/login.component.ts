@@ -39,8 +39,9 @@ export class LoginComponent {
     const { username, password } = this.loginForm.value;
 
     this.auth.login(username, password).subscribe({
-      next: (res: { user: any; token: string }) => {
-        this.auth.setAuthData(res.user, res.token);
+      next: (res: { user: any; token: string | null }) => {
+        // Token is stored in httpOnly cookie automatically
+        this.auth.setAuthData(res.user);
 
         this.loginForm.reset();
         this.router.navigate(['/chat-box-app']);

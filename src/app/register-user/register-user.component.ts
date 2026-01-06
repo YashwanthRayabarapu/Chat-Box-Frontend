@@ -71,8 +71,9 @@ export class RegisterUserComponent {
     const { name, username, mobile, password } = this.registerForm.value;
 
     this.auth.register(mobile, username, name, password).subscribe({
-      next: (res: { user: any; token: string }) => {
-        this.auth.setAuthData(res.user, res.token);
+      next: (res: { user: any; token: string | null }) => {
+        // Token is stored in httpOnly cookie automatically
+        this.auth.setAuthData(res.user);
         this.registerForm.reset();
         this.router.navigate(['/chat-box-app']);
       },
