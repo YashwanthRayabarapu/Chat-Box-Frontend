@@ -2,8 +2,8 @@ import { APP_INITIALIZER, ApplicationConfig } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptorsFromDi, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { routes } from './app.routes';
-import { AuthService } from './Bindass/services/AuthService';
-import { AuthInterceptor } from './Bindass/services/AuthInterceptor';
+import { AuthService } from './configs/services/AuthService';
+import { AuthInterceptor } from './configs/services/AuthInterceptor';
 
 export function initAuth(auth: AuthService) {
   return () => auth.devAutoLogin();

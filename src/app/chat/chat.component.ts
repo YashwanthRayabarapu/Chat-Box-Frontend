@@ -1,9 +1,9 @@
 import { Component, OnDestroy, OnInit, ElementRef, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { WebSocketService } from '../Bindass/services/WebSocketService';
+import { WebSocketService } from '../configs/services/WebSocketService';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../Bindass/services/AuthService';
+import { AuthService } from '../configs/services/AuthService';
 import { StompSubscription } from '@stomp/stompjs';
 
 @Component({
@@ -25,7 +25,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   wsSub!: Subscription;
   roomSub!: StompSubscription;
 
-  senderId!: number | string;
+  senderId!: string;
 
   constructor(
     private auth: AuthService,

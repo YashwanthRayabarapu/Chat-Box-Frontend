@@ -3,7 +3,7 @@
   <!-- Top Section -->
   <div class="sidebar-top">
     <span class="sidebar-title">Chat</span>
-    <button style="border: none; background-color: #fff;" mat-icon-button class="add-user" (click)="openForm()">
+    <button style="border: none; background-color: #fff; cursor:pointer" mat-icon-button class="add-user" (click)="openForm()">
       <mat-icon>chat_bubble_outline</mat-icon>
     </button>
   </div>
@@ -19,10 +19,22 @@
   <div class="sidebar-section">
     <p class="section-title">Favorites</p>
 
-    <div class="chat-item">
-      <img src="assets/avatar1.png" />
-      <span>Yashwanth</span>
-    </div>
+    @if (loading) {
+      <div class="loading">
+        Loading chats....
+      </div>
+    } @else {
+      <ng-container>
+        @for (user of users; track $index) {
+          <div class="chat-item">
+            <img src="assets/avatar1.png" />
+            <div>{{ user?.displayName }}</div>
+          </div>
+        }
+      </ng-container>
+    }
+
+
 
     <div class="chat-item">
       <mat-icon class="group-icon">groups</mat-icon>
