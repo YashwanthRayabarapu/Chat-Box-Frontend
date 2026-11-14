@@ -1,7 +1,50 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global styles */
 @viewport-height: 100vh;
 @default-header: 40px;
 
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+html, body { 
+  height: 100%; 
+  width: 100%;
+}
+
+body { 
+  margin: 0; 
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .body-section {
+    flex-direction: column !important;
+  }
+  
+  .sidebar-style {
+    width: 100% !important;
+    height: 40% !important;
+  }
+  
+  app-content-panel {
+    width: 100% !important;
+    height: 60% !important;
+  }
+  
+  .header-center {
+    display: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-title {
+    font-size: 14px !important;
+  }
+  
+  .user-name {
+    display: none !important;
+  }
+}

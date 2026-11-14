@@ -51,8 +51,14 @@ export class WebSocketService {
         return this.connected$.asObservable();
     }
 
-    subscribeToRoom(roomId: number, callback: (msg: any) => void) {
+    subscribeToRoom(roomId: string, callback: (msg: any) => void) {
         return this.stompClient.subscribe(`/topic/chatroom.${roomId}`, (message: IMessage) => {
+            callback(JSON.parse(message.body));
+        });
+    }
+
+    subscribeToPresence(callback: (data: any) => void) {
+        return this.stompClient.subscribe(`/topic/presence`, (message: IMessage) => {
             callback(JSON.parse(message.body));
         });
     }

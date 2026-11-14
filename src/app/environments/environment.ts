@@ -6,7 +6,7 @@ export const environment = {
     // Keeping auto-login disabled by default for security.
     devAutoLogin: false,
     devUser: {
-        username: 'devuser',
+        email: 'devuser@example.com',
         password: 'devpass'
     }
 };

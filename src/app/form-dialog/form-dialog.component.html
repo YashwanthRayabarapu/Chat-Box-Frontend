@@ -1,26 +1,25 @@
 <div class="form">
-    <h2 mat-dialog-title>Create User</h2>
+    <h2 mat-dialog-title>Add Friend</h2>
 
     <form [formGroup]="form" mat-dialog-content>
         <mat-form-field appearance="outline">
-            <mat-label>User Name</mat-label>
-            <input matInput formControlName="UserName">
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-            <mat-label>Display Name</mat-label>
-            <input matInput formControlName="DisplayName">
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
             <mat-label>Phone Number</mat-label>
-            <input matInput formControlName="phoneNumber">
+            <input matInput formControlName="phoneNumber" placeholder="Enter phone number" />
+            @if (form.get('phoneNumber')?.invalid && form.get('phoneNumber')?.touched) {
+                <mat-error>Enter a valid phone number (8-15 digits)</mat-error>
+            }
         </mat-form-field>
+
+        @if (errorMessage) {
+            <div class="error">{{ errorMessage }}</div>
+        }
+        @if (successMessage) {
+            <div class="success">{{ successMessage }}</div>
+        }
     </form>
 
     <div mat-dialog-actions align="end">
-        <button mat-button mat-dialog-close>Cancel</button>
-        <button mat-raised-button color="primary" (click)="submit()">Submit</button>
+        <button mat-button (click)="close()">Cancel</button>
+        <button mat-raised-button color="primary" (click)="submit()" [disabled]="form.invalid">Add Friend</button>
     </div>
-
 </div>

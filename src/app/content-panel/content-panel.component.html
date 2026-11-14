@@ -1,6 +1,16 @@
 <div class="content-panel">
-  <div class="user-chat-details">
-    <p>friend details</p>
-  </div>
-  <app-chat></app-chat>
+  @if (roomId) {
+    <app-chat [roomId]="roomId"></app-chat>
+  } @else {
+    <div class="empty-chat">
+      <div class="empty-chat-content">
+        <svg class="empty-icon" viewBox="0 0 24 24" width="120" height="120" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#ccc" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.2L4 17.2V4h16v12z"/>
+          <path fill="#ccc" d="M7 9h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z"/>
+        </svg>
+        <h2>Welcome to Chat-Box</h2>
+        <p>Select a conversation from the sidebar to start chatting</p>
+      </div>
+    </div>
+  }
 </div>

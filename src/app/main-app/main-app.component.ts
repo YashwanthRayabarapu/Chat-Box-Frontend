@@ -11,5 +11,9 @@ import { ContentPanelComponent } from "../content-panel/content-panel.component"
   styleUrl: './main-app.component.less'
 })
 export class MainAppComponent {
+  selectedRoomId: string | null = null;
 
+  onRoomSelected(roomId: string): void {
+    this.selectedRoomId = roomId;
+  }
 }

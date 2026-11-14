@@ -1,30 +1,28 @@
-import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from "@angular/common/http";
-import { Injectable } from "@angular/core";
-import { AuthService } from "./AuthService";
-import { catchError, Observable, throwError } from "rxjs";
+import { HttpErrorResponse, HttpEvent, HttpHandler, HttpHandlerFn, HttpRequest } from "@angular/common/http";
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { catchError, throwError } from "rxjs";
 
-@Injectable()
-export class AuthInterceptor implements HttpInterceptor {
+export function authInterceptor(req: HttpRequest<any>, next: HttpHandlerFn): import("rxjs").Observable<HttpEvent<any>> {
+  const router = inject(Router);
 
-  constructor(private auth: AuthService) {}
+  // Ensure withCredentials is set for all requests to send httpOnly cookies
+  const authReq = req.clone({
+    withCredentials: true
+  });
 
-  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    // Ensure withCredentials is set for all requests to send httpOnly cookies
-    // Only clone if withCredentials is not already set
-    const authReq = req.clone({
-      setHeaders: {
-        // Cookies are automatically sent, no need for Authorization header
-      },
-      withCredentials: true
-    });
-
-    return next.handle(authReq).pipe(
-      catchError((err: HttpErrorResponse) => {
-        if (err.status === 401) {
-          this.auth.logout();
+  return next(authReq).pipe(
+    catchError((err: HttpErrorResponse) => {
+      if (err.status === 401) {
+        // Clear local auth state and redirect to login
+        try {
+          localStorage.removeItem('authUser');
+        } catch (e) {
+          // localStorage may not be available
         }
-        return throwError(() => err);
-      })
-    );
-  }
+        router.navigate(['/login']);
+      }
+      return throwError(() => err);
+    })
+  );
 }

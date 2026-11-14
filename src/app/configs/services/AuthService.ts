@@ -20,18 +20,18 @@ export class AuthService {
 
   /* ---------------- AUTH ---------------- */
 
-  login(username: string, password: string) {
+  login(email: string, password: string) {
     return this.http.post<{ user: AuthUser; token: string | null }>(
       `${environment.apiUrl}/auth/login`,
-      { username, password },
+      { email, password },
       { withCredentials: true } // Required for cookies
     );
   }
 
-  register(phoneNumber: string, username: string, displayName: string, password: string) {
+  register(phoneNumber: string, username: string, displayName: string, email: string, password: string) {
     return this.http.post<{ user: AuthUser; token: string | null }>(
       `${environment.apiUrl}/auth/register`,
-      { phoneNumber, username, displayName, password },
+      { phoneNumber, username, displayName, email, password },
       { withCredentials: true } // Required for cookies
     );
   }
@@ -117,7 +117,7 @@ export class AuthService {
     console.warn('[DEV] Auto-login enabled');
 
     this.login(
-      environment.devUser.username,
+      environment.devUser.email,
       environment.devUser.password
     ).subscribe({
       next: res => this.setAuthData(res.user), // Token is in httpOnly cookie

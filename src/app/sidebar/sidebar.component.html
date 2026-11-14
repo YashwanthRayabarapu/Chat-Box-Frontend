@@ -2,26 +2,19 @@
 
   <!-- Top Section -->
   <div class="sidebar-top">
-    <span class="sidebar-title">Chat</span>
+    <span class="sidebar-title">Messages</span>
     <button style="border: none; background-color: #fff; cursor:pointer" mat-icon-button class="add-user" (click)="openForm()">
-      <mat-icon>chat_bubble_outline</mat-icon>
+      <mat-icon>person_add</mat-icon>
     </button>
   </div>
 
-  <!-- Filters -->
-  <div class="sidebar-filters">
-    <button class="filter active">Unread</button>
-    <button class="filter">Channels</button>
-    <button class="filter">Chats</button>
-  </div>
-
-  <!-- Chat List -->
+  <!-- Chat Rooms List -->
   <div class="sidebar-section">
-    <p class="section-title">Favorites</p>
+    <p class="section-title">Conversations</p>
 
     @if (loading) {
       <div class="loading">
-        Loading chats....
+        Loading conversations...
       </div>
     } @else if (errorMessage) {
       <div class="error-message">
@@ -29,21 +22,57 @@
       </div>
     } @else {
       <ng-container>
-        @for (user of users; track $index) {
-          <div class="chat-item">
-            <img src="assets/avatar1.png" />
-            <div>{{ user?.displayName }}</div>
+        @for (room of chatRooms; track room.chatRoomId) {
+          <div 
+            class="chat-item" 
+            [class.selected]="selectedRoomId === room.chatRoomId"
+            (click)="selectChatRoom(room.chatRoomId)">
+            <div class="chat-avatar">
+              @if (room.isGroupChat) {
+                <mat-icon class="avatar-icon">groups</mat-icon>
+              } @else {
+                <span class="avatar-letter">{{ room.name.charAt(0) }}</span>
+              }
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">{{ room.name }}</div>
+              <div class="chat-preview">{{ room.lastMessageContent || 'No messages yet' }}</div>
+            </div>
+            @if (room.lastMessageTime) {
+              <div class="chat-time">{{ room.lastMessageTime | date:'shortTime' }}</div>
+            }
+          </div>
+        }
+        @if (chatRooms.length === 0) {
+          <div class="empty-state">
+            <mat-icon>chat_bubble_outline</mat-icon>
+            <p>No conversations yet</p>
+            <small>Add a friend to start chatting</small>
           </div>
         }
       </ng-container>
     }
+  </div>
 
-
-
-    <div class="chat-item">
-      <mat-icon class="group-icon">groups</mat-icon>
-      <span>Design team</span>
-    </div>
+  <!-- Contacts Section -->
+  <div class="sidebar-section">
+    <p class="section-title">Contacts</p>
+    @for (user of users; track user.id) {
+      <div class="chat-item" (click)="startChatWithUser(user.id)">
+        <div class="chat-avatar">
+          <span class="avatar-letter">{{ user.displayName?.charAt(0) || '?' }}</span>
+          @if (user.online) {
+            <span class="online-dot"></span>
+          } @else {
+            <span class="offline-dot"></span>
+          }
+        </div>
+        <div class="chat-info">
+          <div class="chat-name">{{ user.displayName }}</div>
+          <div class="chat-status">{{ user.online ? 'Online' : 'Offline' }}</div>
+        </div>
+      </div>
+    }
   </div>
 
 </div>

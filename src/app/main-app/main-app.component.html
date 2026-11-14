@@ -3,7 +3,7 @@
     <app-header></app-header>
   </div>
   <div class="body-section">
-    <app-sidebar class="sidebar-style"></app-sidebar>
-    <app-content-panel style="width: 75%;"></app-content-panel>
+    <app-sidebar class="sidebar-style" (selectRoom)="onRoomSelected($event)"></app-sidebar>
+    <app-content-panel [roomId]="selectedRoomId" style="width: 75%;"></app-content-panel>
   </div>
 </main>

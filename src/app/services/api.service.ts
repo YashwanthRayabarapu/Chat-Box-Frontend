@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {environment} from "../environments/environment";
 
@@ -25,18 +25,6 @@ export class ApiService {
     );
   }
 
-  // 2. Create private chat
-  createPrivateChat(currentUserId: string, friendId: string): Observable<any> {
-    const params = new HttpParams()
-      .set('currentUserId', currentUserId)
-      .set('friendId', friendId);
-
-    return this.http.post(
-      `${this.baseUrl}/ChatRoom/create/privateChat`,
-      null,
-      { params, withCredentials: true }
-    );
-  }
 
   // 3. Get chat rooms for user
   getUserChatRooms(currentUserId: string): Observable<any> {
@@ -47,12 +35,10 @@ export class ApiService {
   }
 
   // 4. Get chat room details
-  getChatRoom(chatRoomId: string, currentUserId: string): Observable<any> {
-    const params = new HttpParams().set('currentUserId', currentUserId);
-
+  getChatRoom(chatRoomId: string): Observable<any> {
     return this.http.get(
       `${this.baseUrl}/ChatRoom/${chatRoomId}`,
-      { params, withCredentials: true }
+      { withCredentials: true }
     );
   }
 
@@ -98,11 +84,46 @@ export class ApiService {
     phoneNumber: string;
     username: string;
     displayName: string;
+    email: string;
     password: string;
   }): Observable<any> {
     return this.http.post(
       `${this.baseUrl}/auth/register`,
       payload,
+      { withCredentials: true }
+    );
+  }
+
+  // 10. Get message history for a chat room
+  getMessages(chatRoomId: string): Observable<any> {
+    return this.http.get(
+      `${this.baseUrl}/ChatRoom/${chatRoomId}/messages`,
+      { withCredentials: true }
+    );
+  }
+
+  // 11. Send message via REST
+  sendMessage(chatRoomId: string, content: string): Observable<any> {
+    return this.http.post(
+      `${this.baseUrl}/ChatRoom/${chatRoomId}/messages`,
+      { content },
+      { withCredentials: true }
+    );
+  }
+
+  // 12. Get all users
+  getAllUsers(): Observable<any> {
+    return this.http.get(
+      `${this.baseUrl}/users`,
+      { withCredentials: true }
+    );
+  }
+
+  // 13. Create private chat with friend
+  createPrivateChat(friendId: string): Observable<any> {
+    return this.http.post(
+      `${this.baseUrl}/ChatRoom/create/privateChat?friendId=${friendId}`,
+      null,
       { withCredentials: true }
     );
   }

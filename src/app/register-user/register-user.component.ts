@@ -28,7 +28,7 @@ export class RegisterUserComponent {
       mobile: ['', [Validators.required, Validators.pattern(/^[0-9]{8,15}$/)]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', [Validators.required]],
-      email: ['', [Validators.email]],
+      email: ['', [Validators.required, Validators.email]],
       // image is handled separately via FileReader; can be extended to file upload later
     }, { validators: this.passwordMatchValidator.bind(this) });
   }
@@ -68,9 +68,9 @@ export class RegisterUserComponent {
 
     this.errorMessage = '';
 
-    const { name, username, mobile, password } = this.registerForm.value;
+    const { name, username, mobile, password, email } = this.registerForm.value;
 
-    this.auth.register(mobile, username, name, password).subscribe({
+    this.auth.register(mobile, username, name, email || '', password).subscribe({
       next: (res: { user: any; token: string | null }) => {
         // Token is stored in httpOnly cookie automatically
         this.auth.setAuthData(res.user);

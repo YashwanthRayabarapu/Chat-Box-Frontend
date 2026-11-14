@@ -1,46 +1,130 @@
 .chat-container {
     display: flex;
-        flex-direction: column;
-        height: 100%;
-        /* fills content-panel */
-        padding: 15px;
-        border-radius: 8px;
-        border: 1px solid #ccc;
+    flex-direction: column;
+    height: 100%;
+    background: #e5ddd5;
 }
 
 .messages {
     flex: 1;
     overflow-y: auto;
-    padding: 10px;
-    border: 1px solid #efefef;
-    background: #fafafa;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
-.message {
-    margin-bottom: 12px;
-    padding: 6px 10px;
-    background: #fff;
-    border-radius: 6px;
-    box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+.loading-messages, .no-messages {
+    text-align: center;
+    padding: 40px 16px;
+    color: #6b6b6b;
 }
 
-.time {
-    display: block;
-    font-size: 0.7rem;
-    opacity: 0.6;
+.no-messages p {
+    margin: 0 0 4px;
+    font-size: 16px;
+}
+
+.no-messages small {
+    color: #999;
+}
+
+.message-wrapper {
+    display: flex;
+    margin-bottom: 4px;
+}
+
+.message-wrapper.sent {
+    justify-content: flex-end;
+}
+
+.message-wrapper.received {
+    justify-content: flex-start;
+}
+
+.message-bubble {
+    max-width: 65%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    position: relative;
+    word-wrap: break-word;
+}
+
+.sent .message-bubble {
+    background: #dcf8c6;
+    border-bottom-right-radius: 4px;
+}
+
+.received .message-bubble {
+    background: #ffffff;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.sender-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #5b5fc7;
+    margin-bottom: 2px;
+}
+
+.message-content {
+    font-size: 14px;
+    line-height: 1.4;
+    color: #333;
+}
+
+.message-time {
+    font-size: 11px;
+    color: #999;
+    text-align: right;
+    margin-top: 4px;
 }
 
 .input-box {
-    margin-top: 15px;
     display: flex;
     gap: 10px;
+    padding: 12px 16px;
+    background: #f0f0f0;
+    border-top: 1px solid #ddd;
 }
 
-input {
+.input-box input {
     flex: 1;
-    padding: 8px;
+    padding: 10px 14px;
+    border: 1px solid #ddd;
+    border-radius: 24px;
+    outline: none;
+    font-size: 14px;
+    background: #ffffff;
 }
 
-button {
-    padding: 8px 12px;
+.input-box input:focus {
+    border-color: #5b5fc7;
+}
+
+.input-box input:disabled {
+    background: #e0e0e0;
+    cursor: not-allowed;
+}
+
+.send-btn {
+    padding: 10px 20px;
+    background: #5b5fc7;
+    color: #ffffff;
+    border: none;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.send-btn:hover:not(:disabled) {
+    background: #4a4db8;
+}
+
+.send-btn:disabled {
+    background: #bdbdbd;
+    cursor: not-allowed;
 }
