@@ -13,7 +13,7 @@ export function authInterceptor(req: HttpRequest<any>, next: HttpHandlerFn): imp
 
   return next(authReq).pipe(
     catchError((err: HttpErrorResponse) => {
-      if (err.status === 401) {
+      if (err.status === 401 && !req.url.includes('/auth/me')) {
         // Clear local auth state and redirect to login
         try {
           localStorage.removeItem('authUser');

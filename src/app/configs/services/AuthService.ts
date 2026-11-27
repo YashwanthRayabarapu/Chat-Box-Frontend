@@ -4,15 +4,22 @@ import { BehaviorSubject } from "rxjs";
 import { HttpClient } from "@angular/common/http";
 import { Router } from "@angular/router";
 import { AuthUser } from "../../models/AuthUser";
+import { WebSocketService } from "./WebSocketService";
+import { NotificationService } from "../../services/notification.service";
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private userSubject = new BehaviorSubject<AuthUser | null>(null);
   user$ = this.userSubject.asObservable();
+  private authReadySubject = new BehaviorSubject(false);
+  authReady$ = this.authReadySubject.asObservable();
+  private authStateVersion = 0;
 
   constructor(
     private http: HttpClient,
-    private router: Router
+    private router: Router,
+    private ws: WebSocketService,
+    private notificationService: NotificationService
   ) {
     // Restore auth state from httpOnly cookie on service initialization
     this.restoreAuthState();
@@ -48,10 +55,16 @@ export class AuthService {
   }
 
   setAuthData(user: AuthUser) {
+    this.authStateVersion++;
     this.userSubject.next(user);
+    this.authReadySubject.next(true);
   }
 
   logout() {
+    // Disconnect WebSocket and SSE before clearing auth
+    this.ws.disconnect();
+    this.notificationService.disconnect();
+
     // Call backend logout to clear httpOnly cookie
     this.http.post(
       `${environment.apiUrl}/auth/logout`,
@@ -90,15 +103,28 @@ export class AuthService {
    * The httpOnly cookie is automatically sent with the request
    */
   private restoreAuthState(): void {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined') {
+      this.authReadySubject.next(true);
+      return;
+    }
+
+    const restoreVersion = this.authStateVersion;
 
     this.getCurrentUser().subscribe({
       next: (user) => {
-        this.setAuthData(user);
+        if (this.authStateVersion === restoreVersion) {
+          this.userSubject.next(user);
+          this.authStateVersion++;
+        }
+        this.authReadySubject.next(true);
       },
       error: () => {
         // Not authenticated or token expired - clear state
-        this.userSubject.next(null);
+        if (this.authStateVersion === restoreVersion) {
+          this.userSubject.next(null);
+          this.authStateVersion++;
+        }
+        this.authReadySubject.next(true);
       }
     });
   }

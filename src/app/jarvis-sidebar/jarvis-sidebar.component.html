@@ -1,0 +1,138 @@
+<div class="jarvis-sidebar">
+  <!-- Top Section: User Profile -->
+  <div class="sidebar-profile">
+    <div class="profile-avatar" [class.online]="currentUser?.online">
+      <img *ngIf="currentUser?.avatarUrl" [src]="currentUser?.avatarUrl" [alt]="currentUser?.username" />
+      <span *ngIf="!currentUser?.avatarUrl">{{ getInitials(currentUser?.displayName || currentUser?.username || 'U') }}</span>
+    </div>
+    <div class="profile-info">
+      <div class="profile-name">{{ currentUser?.displayName || currentUser?.username || 'User' }}</div>
+      <div class="profile-status">
+        <span class="status-dot" [class.online]="currentUser?.online"></span>
+        {{ currentUser?.online ? 'Online' : 'Offline' }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Menu -->
+  <nav class="sidebar-nav">
+    <button class="nav-item" [class.active]="activeNav === 'chats'" (click)="onNavigateTo('chat')">
+      <span class="nav-icon">💬</span>
+      <span class="nav-label">Chats</span>
+    </button>
+    <button class="nav-item" [class.active]="activeNav === 'friends'" (click)="onShowFriendsGroups()">
+      <span class="nav-icon">👥</span>
+      <span class="nav-label">Friends & Groups</span>
+    </button>
+    <button class="nav-item" [class.active]="activeNav === 'settings'" (click)="onNavigateTo('settings')">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">System Control</span>
+    </button>
+  </nav>
+
+  <!-- Chat List Section -->
+  <div class="chat-list-section" *ngIf="!showFriendsGroups">
+    <div class="chat-list-header">
+      <span class="chat-list-title">Conversations</span>
+      <div class="chat-list-actions">
+        <button class="action-btn" title="Add Friend" (click)="openAddFriendDialog()">
+          <span class="action-icon">👤</span>
+        </button>
+        <button class="action-btn" title="Create Group" (click)="openCreateGroupDialog()">
+          <span class="action-icon">👥</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="chat-list">
+      <div *ngFor="let room of chatRooms" 
+           class="chat-item" 
+           [class.selected]="selectedRoomId === room.roomId"
+           (click)="onRoomClick(room)">
+        <div class="chat-item-avatar">
+          <img *ngIf="room.avatar" [src]="room.avatar" [alt]="room.name" />
+          <span *ngIf="!room.avatar" class="avatar-placeholder">
+            {{ getInitials(room.name) }}
+          </span>
+          <span *ngIf="room.isGroup" class="group-badge">G</span>
+        </div>
+        <div class="chat-item-content">
+          <div class="chat-item-top">
+            <span class="chat-item-name">{{ room.name }}</span>
+            <span class="chat-item-time">{{ formatTime(room.timestamp) }}</span>
+          </div>
+          <div class="chat-item-bottom">
+            <span class="chat-item-message">{{ room.lastMessage }}</span>
+            <span *ngIf="room.unreadCount > 0" class="unread-badge">{{ room.unreadCount }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="chatRooms.length === 0" class="empty-chat-list">
+        <span class="empty-icon">📭</span>
+        <span class="empty-text">No conversations yet</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-list-section friends-groups-section" *ngIf="showFriendsGroups">
+    <div class="chat-list-header">
+      <span class="chat-list-title">Friends & Groups</span>
+    </div>
+    <div class="friend-search-wrap">
+      <input
+        class="friend-search"
+        type="search"
+        placeholder="Search friends or groups"
+        [(ngModel)]="friendSearchQuery"
+        (input)="onFriendSearchChange()"
+      />
+    </div>
+    <div class="chat-list">
+      <div class="contact-subheading">Friends</div>
+      <button *ngFor="let friend of filteredFriends" class="chat-item contact-item" (click)="onSelectFriend(friend)">
+        <div class="chat-item-avatar">
+          <img *ngIf="friend.avatar" [src]="friend.avatar" [alt]="friend.name" />
+          <span *ngIf="!friend.avatar" class="avatar-placeholder">{{ getInitials(friend.name) }}</span>
+          <span class="contact-online-dot" [class.online]="friend.online"></span>
+        </div>
+        <div class="chat-item-content">
+          <span class="chat-item-name">{{ friend.name }}</span>
+          <span class="contact-status">{{ friend.online ? 'Online' : 'Offline' }}</span>
+        </div>
+      </button>
+      <div *ngIf="filteredFriends.length === 0" class="contact-empty">No friends found</div>
+
+      <div class="contact-subheading groups-heading">Groups</div>
+      <button *ngFor="let room of filteredGroups" class="chat-item contact-item" (click)="onRoomClick(room)">
+        <div class="chat-item-avatar"><span class="avatar-placeholder">{{ getInitials(room.name) }}</span><span class="group-badge">G</span></div>
+        <div class="chat-item-content"><span class="chat-item-name">{{ room.name }}</span></div>
+      </button>
+      <div *ngIf="filteredGroups.length === 0" class="contact-empty">No groups found</div>
+    </div>
+  </div>
+
+  <!-- Bottom Section: AI Assistant -->
+  <div class="sidebar-footer">
+    <div class="ai-assistant">
+      <div class="ai-avatar">
+        <span class="ai-icon">🤖</span>
+      </div>
+      <div class="ai-info">
+        <span class="ai-name">At your service, sir</span>
+        <span class="ai-status">AI — Coming soon</span>
+      </div>
+    </div>
+    <button class="logout-btn" (click)="onLogout()">
+      <span class="logout-icon">🚪</span>
+      <span>Logout</span>
+    </button>
+  </div>
+
+  <!-- Form Dialog -->
+  <app-form-dialog 
+    *ngIf="showFormDialog"
+    [mode]="formDialogMode"
+    (closed)="onDialogClosed($event)"
+  ></app-form-dialog>
+</div>

@@ -1,25 +1,95 @@
-<div class="form">
-    <h2 mat-dialog-title>Add Friend</h2>
+<div class="form-dialog-overlay">
+  <div class="form-dialog">
+    <button class="dialog-close" (click)="close()">✕</button>
 
-    <form [formGroup]="form" mat-dialog-content>
-        <mat-form-field appearance="outline">
-            <mat-label>Phone Number</mat-label>
-            <input matInput formControlName="phoneNumber" placeholder="Enter phone number" />
-            @if (form.get('phoneNumber')?.invalid && form.get('phoneNumber')?.touched) {
-                <mat-error>Enter a valid phone number (8-15 digits)</mat-error>
-            }
-        </mat-form-field>
+    @if (mode === 'friend') {
+      <div class="dialog-header">
+        <span class="dialog-icon">👤</span>
+        <h2 class="dialog-title">Add Friend</h2>
+      </div>
+
+      <form [formGroup]="friendForm" class="dialog-form">
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input
+            type="text"
+            class="form-input"
+            formControlName="phoneNumber"
+            placeholder="Enter phone number"
+          />
+          @if (friendForm.get('phoneNumber')?.invalid && friendForm.get('phoneNumber')?.touched) {
+            <div class="form-error">Enter a valid phone number (8-15 digits)</div>
+          }
+        </div>
 
         @if (errorMessage) {
-            <div class="error">{{ errorMessage }}</div>
+          <div class="alert error">{{ errorMessage }}</div>
         }
         @if (successMessage) {
-            <div class="success">{{ successMessage }}</div>
+          <div class="alert success">{{ successMessage }}</div>
         }
-    </form>
+      </form>
 
-    <div mat-dialog-actions align="end">
-        <button mat-button (click)="close()">Cancel</button>
-        <button mat-raised-button color="primary" (click)="submit()" [disabled]="form.invalid">Add Friend</button>
-    </div>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" (click)="close()">Cancel</button>
+        <button class="btn btn-primary" (click)="submitFriend()" [disabled]="friendForm.invalid">Add Friend</button>
+      </div>
+    } @else {
+      <div class="dialog-header">
+        <span class="dialog-icon">👥</span>
+        <h2 class="dialog-title">Create Group Chat</h2>
+      </div>
+
+      <form [formGroup]="groupForm" class="dialog-form">
+        <div class="form-group">
+          <label class="form-label">Group Name</label>
+          <input
+            type="text"
+            class="form-input"
+            formControlName="name"
+            placeholder="Enter group name"
+          />
+          @if (groupForm.get('name')?.invalid && groupForm.get('name')?.touched) {
+            <div class="form-error">Group name is required (min 2 characters)</div>
+          }
+        </div>
+
+        <div class="member-selection">
+          <p class="member-label">Select Members:</p>
+          <div class="member-list">
+            @for (user of friends; track user.id) {
+              <div class="member-item" [class.selected]="selectedUsers.includes(user.id)" (click)="toggleUser(user.id)">
+                <div class="member-avatar">
+                  <span class="avatar-initials">{{ (user.displayName || user.email || 'U')[0] | uppercase }}</span>
+                </div>
+                <div class="member-info">
+                  <span class="member-name">{{ user.displayName || user.email || 'User' }}</span>
+                </div>
+                <div class="member-check">
+                  <span *ngIf="selectedUsers.includes(user.id)" class="check-icon">✓</span>
+                </div>
+              </div>
+            }
+            @if (friends.length === 0) {
+              <p class="no-users">No friends yet. Add friends before creating a group.</p>
+            }
+          </div>
+        </div>
+
+        @if (errorMessage) {
+          <div class="alert error">{{ errorMessage }}</div>
+        }
+        @if (successMessage) {
+          <div class="alert success">{{ successMessage }}</div>
+        }
+      </form>
+
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" (click)="close()">Cancel</button>
+        <button class="btn btn-primary" (click)="submitGroup()" [disabled]="groupForm.invalid || selectedUsers.length === 0">
+          Create Group
+        </button>
+      </div>
+    }
+  </div>
 </div>

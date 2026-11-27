@@ -21,14 +21,18 @@ export class ChatComponent implements OnInit, OnDestroy, OnChanges {
 
   messages: any[] = [];
   messageInput = "";
+  sending = false;
   loading = false;
+  loadingMore = false;
   chatRoomName = '';
+  hasMoreMessages = true;
 
   userSub!: Subscription;
   wsSub!: Subscription;
-  roomSub!: StompSubscription;
+  roomSub!: StompSubscription | undefined;
 
   senderId!: string;
+  topSequenceNumber = 0;
 
   constructor(
     private auth: AuthService,
@@ -59,12 +63,17 @@ export class ChatComponent implements OnInit, OnDestroy, OnChanges {
     if (!this.roomId) return;
     this.loading = true;
     this.messages = [];
+    this.topSequenceNumber = 0;
+    this.hasMoreMessages = true;
     this.apiService.getMessages(this.roomId).subscribe({
       next: (msgs: any[]) => {
         this.messages = (msgs || []).map(m => ({
           ...m,
           isMine: m.senderId === this.senderId
         }));
+        if (this.messages.length > 0) {
+          this.topSequenceNumber = this.messages[0].sequenceNumber;
+        }
         this.loading = false;
         setTimeout(() => this.scrollToBottom());
       },
@@ -74,40 +83,84 @@ export class ChatComponent implements OnInit, OnDestroy, OnChanges {
     });
   }
 
-  subscribeRoom(roomId: string) {
-    if (this.roomSub) this.roomSub.unsubscribe();
-    this.roomSub = this.ws.subscribeToRoom(roomId, msg => {
-      // Avoid duplicates
-      const exists = this.messages.find(m => m.uuid === msg.uuid);
-      if (!exists) {
-        msg.isMine = msg.senderId === this.senderId;
-        this.messages.push(msg);
-        setTimeout(() => this.scrollToBottom());
+  loadMoreMessages() {
+    if (!this.roomId || this.loadingMore || !this.hasMoreMessages || this.topSequenceNumber <= 0) return;
+    this.loadingMore = true;
+    const currentScrollHeight = this.scrollContainer.nativeElement.scrollHeight;
+    const currentScrollTop = this.scrollContainer.nativeElement.scrollTop;
+
+    this.apiService.getMessagesAfter(this.roomId, this.topSequenceNumber - 1, 50).subscribe({
+      next: (msgs: any[]) => {
+        const newMessages = (msgs || []).map(m => ({
+          ...m,
+          isMine: m.senderId === this.senderId
+        }));
+        if (newMessages.length === 0) {
+          this.hasMoreMessages = false;
+        } else {
+          this.messages = [...newMessages, ...this.messages];
+          this.topSequenceNumber = newMessages[0].sequenceNumber;
+        }
+        this.loadingMore = false;
+        // Restore scroll position
+        setTimeout(() => {
+          const el = this.scrollContainer.nativeElement;
+          el.scrollTop = el.scrollHeight - currentScrollHeight;
+        }, 50);
+      },
+      error: () => {
+        this.loadingMore = false;
       }
     });
   }
 
+  onScroll() {
+    const el = this.scrollContainer.nativeElement;
+    if (el.scrollTop === 0) {
+      this.loadMoreMessages();
+    }
+  }
+
+  subscribeRoom(roomId: string) {
+    if (this.roomSub) this.roomSub.unsubscribe();
+    this.roomSub = this.ws.subscribeToRoom(roomId, msg => {
+      this.upsertMessage(msg);
+      setTimeout(() => this.scrollToBottom());
+    });
+  }
+
+  private upsertMessage(message: any) {
+    const normalized = {
+      ...message,
+      isMine: message.senderId === this.senderId
+    };
+    const existingIndex = this.messages.findIndex(existing =>
+      (normalized.uuid && existing.uuid === normalized.uuid) ||
+      (normalized.sequenceNumber && existing.sequenceNumber === normalized.sequenceNumber)
+    );
+
+    if (existingIndex >= 0) {
+      this.messages[existingIndex] = { ...this.messages[existingIndex], ...normalized };
+      return;
+    }
+
+    this.messages.push(normalized);
+  }
+
   send() {
     const content = this.messageInput.trim();
-    if (!content || !this.roomId) return;
+    if (!content || !this.roomId || this.sending) return;
 
-    const msg = {
-      senderId: this.senderId,
-      content,
-      type: "TEXT",
-      chatRoomId: this.roomId,
-      metadata: {}
-    };
-
-    // Send via REST API (more reliable than WebSocket for initial send)
+    this.sending = true;
     this.apiService.sendMessage(this.roomId, content).subscribe({
       next: (response: any) => {
-        response.isMine = true;
-        this.messages.push(response);
+        this.upsertMessage(response);
         this.messageInput = "";
+        this.sending = false;
         setTimeout(() => this.scrollToBottom());
       },
       error: (err) => {
+        this.sending = false;
         console.error('Failed to send message:', err);
       }
     });

@@ -112,4 +112,9 @@ export class RegisterUserComponent {
 
     reader.readAsDataURL(file);
   }
+
+  triggerFileUpload(): void {
+    const fileInput = document.getElementById('fileInput') as HTMLInputElement;
+    fileInput?.click();
+  }
 }

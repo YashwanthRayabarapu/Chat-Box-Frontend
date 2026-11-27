@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Client, IMessage } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { BehaviorSubject } from 'rxjs';
-import { AuthService } from './AuthService';
+import { ApiService } from '../../services/api.service';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -12,36 +12,47 @@ export class WebSocketService {
 
     private stompClient!: Client;
     private connected$ = new BehaviorSubject<boolean>(false);
+    private activationRequested = false;
 
-    constructor(private auth: AuthService) { }
+    constructor(
+        private apiService: ApiService
+    ) { }
 
+    /**
+     * Connect to the WebSocket. Call only after confirming the user is authenticated.
+     */
     connect() {
-        // Check if user is logged in (token is in httpOnly cookie)
-        if (!this.auth.isLoggedIn()) {
-            console.warn("User not logged in – websocket not connected");
+        // If already connected, skip
+        if (this.stompClient?.connected || this.activationRequested) {
             return;
         }
+        this.activationRequested = true;
 
         // SockJS automatically sends cookies (including httpOnly auth cookie) with the connection
-        // The backend should extract the token from cookies during WebSocket handshake
         this.stompClient = new Client({
-            // SockJS factory keeps compatibility with the backend endpoint.
             webSocketFactory: () => {
-                // SockJS will automatically include cookies in the connection
                 return new SockJS(environment.wsUrl);
             },
             reconnectDelay: 3000,
-            // Note: Token is in httpOnly cookie, so we can't set Authorization header here
-            // Backend needs to extract token from cookies during WebSocket handshake
             connectHeaders: {}
         });
 
         this.stompClient.onConnect = () => {
             this.connected$.next(true);
+            // Set user online via REST API
+            this.apiService.setPresence(true).subscribe({
+                error: (err: any) => console.warn('[WS] Failed to set presence online:', err)
+            });
         };
 
         this.stompClient.onDisconnect = () => {
             this.connected$.next(false);
+            this.setOffline();
+        };
+
+        this.stompClient.onStompError = (frame: any) => {
+            console.error('[STOMP] Error:', frame.headers['message']);
+            console.error('[STOMP] Details:', frame.body);
         };
 
         this.stompClient.activate();
@@ -52,12 +63,14 @@ export class WebSocketService {
     }
 
     subscribeToRoom(roomId: string, callback: (msg: any) => void) {
+        if (!this.stompClient || !this.stompClient.connected) return;
         return this.stompClient.subscribe(`/topic/chatroom.${roomId}`, (message: IMessage) => {
             callback(JSON.parse(message.body));
         });
     }
 
     subscribeToPresence(callback: (data: any) => void) {
+        if (!this.stompClient || !this.stompClient.connected) return;
         return this.stompClient.subscribe(`/topic/presence`, (message: IMessage) => {
             callback(JSON.parse(message.body));
         });
@@ -73,7 +86,15 @@ export class WebSocketService {
     }
 
     disconnect() {
+        this.setOffline();
         this.stompClient?.deactivate();
+        this.activationRequested = false;
         this.connected$.next(false);
+    }
+
+    private setOffline(): void {
+        this.apiService.setPresence(false).subscribe({
+            error: (err: any) => console.warn('[WS] Failed to set presence offline:', err)
+        });
     }
 }

@@ -5,19 +5,11 @@ import { CommonModule } from '@angular/common';
 import { forkJoin, Subject, filter, takeUntil, tap, Observable, finalize, switchMap, catchError, of } from 'rxjs';
 
 import { FormDialogComponent } from '../form-dialog/form-dialog.component';
-import { ApiService } from "../services/api.service";
+import { ApiService, ChatRoomDto, UserResponse } from "../services/api.service";
 import { AuthService } from "../configs/services/AuthService";
 import { AuthUser } from "../models/AuthUser";
 import { WebSocketService } from '../configs/services/WebSocketService';
-
-export interface ChatRoomInfo {
-  chatRoomId: string;
-  name: string;
-  isGroupChat: boolean;
-  lastMessageContent?: string;
-  lastMessageTime?: string;
-  participants?: any[];
-}
+import { NotificationService } from '../services/notification.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -30,8 +22,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   @Output() selectRoom = new EventEmitter<string>();
 
-  users: any[] = [];
-  chatRooms: ChatRoomInfo[] = [];
+  users: UserResponse[] = [];
+  chatRooms: ChatRoomDto[] = [];
   loading = false;
   errorMessage: string | null = null;
   selectedRoomId: string | null = null;
@@ -43,7 +35,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
     private apiService: ApiService,
     private auth: AuthService,
-    private ws: WebSocketService
+    private ws: WebSocketService,
+    private notificationService: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -72,6 +65,16 @@ export class SidebarComponent implements OnInit, OnDestroy {
         });
       }
     });
+
+    // Connect SSE notifications
+    this.notificationService.connect();
+    this.notificationService.notifications.pipe(takeUntil(this.destroy$)).subscribe(notification => {
+      if (notification) {
+        console.log('[Notification]', notification);
+        // Reload sidebar data when a notification arrives (e.g. new chat room)
+        this.loadSidebarData().subscribe();
+      }
+    });
   }
 
   loadSidebarData(): Observable<any> {
@@ -80,8 +83,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
     return forkJoin({
       friends: this.getFriends(),
-      chatRooms: this.getChatRooms(),
-      allUsers: this.getAllUsers()
+      chatRooms: this.getChatRooms()
     }).pipe(
       tap({
         error: (error) => {
@@ -92,11 +94,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
       finalize(() => {
         this.loading = false;
       }),
-      catchError(() => of({ friends: [], chatRooms: [], allUsers: [] }))
+      catchError(() => of({ friends: [], chatRooms: [] }))
     );
   }
 
-  getFriends(): Observable<any> {
+  getFriends(): Observable<UserResponse[]> {
     return this.apiService.getFriends(this.currentUserId).pipe(
       tap((response) => {
         this.users = response || [];
@@ -105,35 +107,17 @@ export class SidebarComponent implements OnInit, OnDestroy {
     );
   }
 
-  getChatRooms(): Observable<any> {
+  getChatRooms(): Observable<ChatRoomDto[]> {
     return this.apiService.getUserChatRooms(this.currentUserId).pipe(
       tap((rooms) => {
         this.chatRooms = (rooms || []).map((r: any) => ({
           chatRoomId: r.chatRoomId || r.id,
           name: r.name || 'Chat',
-          isGroupChat: r.isGroupChat || false,
+          isGroupChat: r.groupChat ?? r.isGroupChat ?? false,
           lastMessageContent: r.lastMessageContent,
           lastMessageTime: r.lastMessageTime,
           participants: r.participants || []
         }));
-      }),
-      catchError(() => of([]))
-    );
-  }
-
-  getAllUsers(): Observable<any> {
-    return this.apiService.getAllUsers().pipe(
-      tap((allUsers) => {
-        // Merge online status from all users into friends list
-        const userMap: { [key: string]: boolean } = {};
-        (allUsers || []).forEach((u: any) => {
-          userMap[u.id] = u.online;
-        });
-        this.users.forEach(u => {
-          if (userMap[u.id] !== undefined) {
-            u.online = userMap[u.id];
-          }
-        });
       }),
       catchError(() => of([]))
     );
@@ -146,7 +130,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   startChatWithUser(userId: string): void {
     this.apiService.createPrivateChat(userId).subscribe({
-      next: (room: any) => {
+      next: (room: ChatRoomDto) => {
         this.chatRooms.unshift(room);
         this.selectChatRoom(room.chatRoomId);
       },
@@ -156,14 +140,37 @@ export class SidebarComponent implements OnInit, OnDestroy {
     });
   }
 
-  openForm(): void {
-    this.dialog.open(FormDialogComponent, {
-      width: '400px'
+  openAddFriendForm(): void {
+    const dialogRef = this.dialog.open(FormDialogComponent, {
+      width: '400px',
+      data: { mode: 'friend', friends: this.users }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result?.type === 'friend') {
+        // Reload friends list
+        this.loadSidebarData().subscribe();
+      }
+    });
+  }
+
+  openCreateGroupForm(): void {
+    const dialogRef = this.dialog.open(FormDialogComponent, {
+      width: '500px',
+      data: { mode: 'group', friends: this.users }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result?.type === 'group' && result.room) {
+        this.chatRooms.unshift(result.room);
+        this.selectChatRoom(result.room.chatRoomId);
+      }
     });
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    this.notificationService.disconnect();
   }
 }

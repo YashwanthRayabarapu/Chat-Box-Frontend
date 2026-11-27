@@ -1,23 +1,269 @@
-.mat-dialog-container {
-    display: block;
-    max-height: 100%;
-    overflow: auto;
+@import "styles.less";
+
+.form-dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
 }
 
-.form {
-    .error {
-        color: #d32f2f;
-        font-size: 13px;
-        margin-top: 8px;
-    }
+.form-dialog {
+  position: relative;
+  width: 420px;
+  max-height: 80vh;
+  background: @jarvis-bg-secondary;
+  border: 1px solid @jarvis-border;
+  border-radius: 16px;
+  padding: 24px;
+  overflow-y: auto;
+  box-shadow: 0 0 40px rgba(0, 212, 255, 0.15);
+  animation: dialogSlideIn 0.3s ease-out;
+}
 
-    .success {
-        color: #4caf50;
-        font-size: 13px;
-        margin-top: 8px;
-    }
+@keyframes dialogSlideIn {
+  from { opacity: 0; transform: scale(0.9) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
 
-    mat-form-field {
-        width: 100%;
-    }
+.dialog-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 82, 82, 0.1);
+  border: 1px solid rgba(255, 82, 82, 0.2);
+  border-radius: 8px;
+  color: @jarvis-danger;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dialog-close:hover {
+  background: rgba(255, 82, 82, 0.2);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid @jarvis-border;
+}
+
+.dialog-icon {
+  font-size: 24px;
+}
+
+.dialog-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: @jarvis-text-primary;
+  margin: 0;
+}
+
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: @jarvis-text-secondary;
+}
+
+.form-input {
+  padding: 10px 14px;
+  background: @jarvis-bg-tertiary;
+  border: 1px solid @jarvis-border;
+  border-radius: 8px;
+  color: @jarvis-text-primary;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.form-input::placeholder {
+  color: @jarvis-text-muted;
+}
+
+.form-input:focus {
+  border-color: @jarvis-accent-blue;
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.1);
+}
+
+.form-error {
+  font-size: 12px;
+  color: @jarvis-danger;
+}
+
+.alert {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.alert.error {
+  background: rgba(255, 82, 82, 0.1);
+  border: 1px solid rgba(255, 82, 82, 0.2);
+  color: @jarvis-danger;
+}
+
+.alert.success {
+  background: rgba(0, 230, 118, 0.1);
+  border: 1px solid rgba(0, 230, 118, 0.2);
+  color: @jarvis-success;
+}
+
+.member-selection {
+  margin-top: 8px;
+}
+
+.member-label {
+  font-weight: 600;
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: @jarvis-text-secondary;
+}
+
+.member-list {
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid @jarvis-border;
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.member-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.member-item:hover {
+  background: rgba(0, 212, 255, 0.06);
+}
+
+.member-item.selected {
+  background: rgba(0, 212, 255, 0.1);
+}
+
+.member-avatar {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, @jarvis-accent-blue, @jarvis-accent-purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-initials {
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+}
+
+.member-info {
+  flex: 1;
+}
+
+.member-name {
+  font-size: 14px;
+  color: @jarvis-text-primary;
+}
+
+.member-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid @jarvis-border;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.check-icon {
+  color: @jarvis-accent-blue;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.no-users {
+  color: @jarvis-text-muted;
+  font-style: italic;
+  text-align: center;
+  padding: 16px;
+  font-size: 13px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid @jarvis-border;
+}
+
+.btn {
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: @jarvis-bg-tertiary;
+  border: 1px solid @jarvis-border;
+  color: @jarvis-text-secondary;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(0, 212, 255, 0.08);
+  border-color: @jarvis-border-hover;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, @jarvis-accent-blue, @jarvis-accent-purple);
+  color: white;
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+  transform: translateY(-1px);
 }

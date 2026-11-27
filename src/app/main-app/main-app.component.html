@@ -1,9 +1,40 @@
-<main class="main">
-  <div class="header-section">
-    <app-header></app-header>
-  </div>
-  <div class="body-section">
-    <app-sidebar class="sidebar-style" (selectRoom)="onRoomSelected($event)"></app-sidebar>
-    <app-content-panel [roomId]="selectedRoomId" style="width: 75%;"></app-content-panel>
-  </div>
+<main class="jarvis-main">
+  <!-- Left Sidebar — Navigation -->
+  <app-jarvis-sidebar
+    [currentUser]="currentUser"
+    (selectRoom)="onRoomSelected($event.roomId, $event.name, $event.avatar)"
+    (navigate)="onNavigate($event)"
+  ></app-jarvis-sidebar>
+
+  <!-- Center Content Area -->
+  <section class="jarvis-center">
+    <!-- Chat View -->
+    <div *ngIf="currentView === 'chat'" class="jarvis-view jarvis-chat-view">
+      <ng-container *ngIf="selectedRoomId; else noChatSelected">
+        <app-chat [roomId]="selectedRoomId"></app-chat>
+      </ng-container>
+      <ng-template #noChatSelected>
+        <div class="jarvis-welcome">
+          <div class="welcome-avatar">
+            <span class="welcome-icon">💬</span>
+          </div>
+          <h2 class="welcome-title">Welcome to JARVIS Chat</h2>
+          <p class="welcome-subtitle">Select a conversation from the left panel to begin</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Settings View -->
+    <div *ngIf="currentView === 'settings'" class="jarvis-view">
+      <app-settings-panel></app-settings-panel>
+    </div>
+
+  </section>
+
+  <!-- Right Panel — Status Widgets -->
+  <app-jarvis-right-panel
+    [participantName]="selectedParticipantName"
+    [participantAvatar]="selectedParticipantAvatar"
+    [currentUser]="currentUser"
+  ></app-jarvis-right-panel>
 </main>

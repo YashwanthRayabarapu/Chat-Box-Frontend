@@ -1,0 +1,129 @@
+<div class="settings-panel">
+  <div class="settings-header">
+    <h2 class="settings-title">⚙️ System Control</h2>
+    <p class="settings-subtitle">Manage your application preferences</p>
+  </div>
+
+  <div class="settings-grid">
+    <!-- Notifications Section -->
+    <div class="settings-card">
+      <div class="card-header">
+        <span class="card-icon">🔔</span>
+        <span class="card-title">Notifications</span>
+      </div>
+      <div class="setting-row" (click)="toggleSetting('notifications')">
+        <div class="setting-info">
+          <span class="setting-label">Enable Notifications</span>
+          <span class="setting-desc">Receive alerts for new messages</span>
+        </div>
+        <div class="toggle-switch" [class.active]="settings.notifications">
+          <div class="toggle-knob"></div>
+        </div>
+      </div>
+      <div class="setting-row" (click)="toggleSetting('soundEnabled')">
+        <div class="setting-info">
+          <span class="setting-label">Sound Effects</span>
+          <span class="setting-desc">Play sounds for notifications</span>
+        </div>
+        <div class="toggle-switch" [class.active]="settings.soundEnabled">
+          <div class="toggle-knob"></div>
+        </div>
+      </div>
+      <div class="setting-row" (click)="toggleSetting('desktopNotifications')">
+        <div class="setting-info">
+          <span class="setting-label">Desktop Notifications</span>
+          <span class="setting-desc">Show system-level notifications</span>
+        </div>
+        <div class="toggle-switch" [class.active]="settings.desktopNotifications">
+          <div class="toggle-knob"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Behavior Section -->
+    <div class="settings-card">
+      <div class="card-header">
+        <span class="card-icon">💬</span>
+        <span class="card-title">Chat Behavior</span>
+      </div>
+      <div class="setting-row" (click)="toggleSetting('showTypingIndicator')">
+        <div class="setting-info">
+          <span class="setting-label">Typing Indicator</span>
+          <span class="setting-desc">Show when others are typing</span>
+        </div>
+        <div class="toggle-switch" [class.active]="settings.showTypingIndicator">
+          <div class="toggle-knob"></div>
+        </div>
+      </div>
+      <div class="setting-row" (click)="toggleSetting('showOnlineStatus')">
+        <div class="setting-info">
+          <span class="setting-label">Online Status</span>
+          <span class="setting-desc">Show your online status to others</span>
+        </div>
+        <div class="toggle-switch" [class.active]="settings.showOnlineStatus">
+          <div class="toggle-knob"></div>
+        </div>
+      </div>
+      <div class="setting-row" (click)="toggleSetting('messageEffects')">
+        <div class="setting-info">
+          <span class="setting-label">Message Effects</span>
+          <span class="setting-desc">Animate message appearance</span>
+        </div>
+        <div class="toggle-switch" [class.active]="settings.messageEffects">
+          <div class="toggle-knob"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Appearance Section -->
+    <div class="settings-card">
+      <div class="card-header">
+        <span class="card-icon">🎨</span>
+        <span class="card-title">Appearance</span>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-label">Theme</span>
+          <span class="setting-desc">Choose your interface theme</span>
+        </div>
+        <select class="setting-select" [(ngModel)]="settings.theme">
+          <option value="dark">Dark (JARVIS)</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-label">Font Size</span>
+          <span class="setting-desc">Adjust text size</span>
+        </div>
+        <select class="setting-select" [(ngModel)]="settings.fontSize">
+          <option value="small">Small</option>
+          <option value="medium">Medium</option>
+          <option value="large">Large</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- About Section -->
+    <div class="settings-card about-card">
+      <div class="card-header">
+        <span class="card-icon">ℹ️</span>
+        <span class="card-title">About</span>
+      </div>
+      <div class="about-info">
+        <div class="about-row">
+          <span class="about-label">Application</span>
+          <span class="about-value">JARVIS Chat</span>
+        </div>
+        <div class="about-row">
+          <span class="about-label">Version</span>
+          <span class="about-value">1.0.0</span>
+        </div>
+        <div class="about-row">
+          <span class="about-label">Build</span>
+          <span class="about-value">2026.11.19</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

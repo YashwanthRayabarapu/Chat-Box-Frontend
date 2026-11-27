@@ -1,10 +1,8 @@
 import { Routes } from '@angular/router';
 import { LoginComponent } from './login/login.component';
 import { RegisterUserComponent } from './register-user/register-user.component';
-import { AppComponent } from './app.component';
-import { ChatComponent } from './chat/chat.component';
+import { MainAppComponent } from './main-app/main-app.component';
 import { AuthGuard } from './configs/services/AuthGuard';
-import {MainAppComponent} from "./main-app/main-app.component";
 
 export const routes: Routes = [
 
@@ -14,11 +12,6 @@ export const routes: Routes = [
   { path: 'register', component: RegisterUserComponent },
 
   /* ---------- Protected Routes ---------- */
-  {
-    path: 'chat',
-    component: ChatComponent,
-    canActivate: [AuthGuard]
-  },
   {
     path: 'chat-box-app',
     component: MainAppComponent,
