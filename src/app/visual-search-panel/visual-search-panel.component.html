@@ -1,0 +1,65 @@
+<div class="visual-search-panel">
+  <div class="search-header">
+    <h2 class="search-title">🔍 Visual Search</h2>
+    <p class="search-subtitle">Find users and teams to start conversations</p>
+  </div>
+
+  <!-- Search Input -->
+  <div class="search-input-container">
+    <span class="search-icon">🔍</span>
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Search by username..."
+      [(ngModel)]="searchQuery"
+      (input)="onSearchChange()"
+    />
+    <button *ngIf="searchQuery" class="clear-btn" (click)="searchQuery = ''; onSearchChange()">
+      ✕
+    </button>
+  </div>
+
+  <!-- Results -->
+  <div class="search-results">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+      <div class="loading-spinner"></div>
+      <span class="loading-text">Searching...</span>
+    </div>
+
+    <!-- User List -->
+    <div *ngIf="!loading" class="results-list">
+      <div *ngIf="filteredUsers.length === 0" class="empty-state">
+        <span class="empty-icon">👤</span>
+        <span class="empty-text">No users found</span>
+      </div>
+
+      <div *ngFor="let user of filteredUsers"
+           class="user-card"
+           (click)="onSelectUser(user)">
+        <div class="user-avatar">
+          <img *ngIf="user.avatar" [src]="user.avatar" [alt]="user.username" />
+          <span *ngIf="!user.avatar" class="avatar-initials">
+            {{ getInitials(user.username) }}
+          </span>
+          <span *ngIf="user.isOnline" class="online-indicator"></span>
+        </div>
+        <div class="user-info">
+          <div class="user-name">{{ user.username }}</div>
+          <div class="user-status">
+            <span class="status-dot" [class.online]="user.isOnline"></span>
+            {{ user.isOnline ? 'Online' : 'Offline' }}
+          </div>
+        </div>
+        <div class="user-action">
+          <span class="action-arrow">→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Footer -->
+  <div class="search-footer" *ngIf="!loading">
+    <span class="stats-text">{{ filteredUsers.length }} users found</span>
+  </div>
+</div>

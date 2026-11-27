@@ -1,0 +1,114 @@
+<div class="jarvis-right-panel">
+  <!-- Participant Profile Card -->
+  <div class="panel-section profile-card" *ngIf="participantName">
+    <div class="profile-card-header">
+      <span class="section-label">Active Session</span>
+    </div>
+    <div class="profile-display">
+      <div class="profile-large-avatar">
+        <img *ngIf="participantAvatar" [src]="participantAvatar" [alt]="participantName" />
+        <span *ngIf="!participantAvatar" class="avatar-initials-large">
+          {{ getInitials(participantName) }}
+        </span>
+      </div>
+      <div class="profile-details">
+        <h3 class="profile-full-name">{{ participantName }}</h3>
+        <div class="profile-meta">
+          <span class="meta-item">
+            <span class="meta-dot online"></span>
+            Online
+          </span>
+          <span class="meta-item">
+            <span class="meta-icon">💬</span>
+            Active chat
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-section profile-card" *ngIf="!participantName">
+    <div class="profile-card-header">
+      <span class="section-label">No Active Session</span>
+    </div>
+    <div class="no-session">
+      <span class="no-session-icon">👤</span>
+      <p class="no-session-text">Select a conversation to view participant details</p>
+    </div>
+  </div>
+
+  <!-- System Status Widgets -->
+  <div class="panel-section status-widgets">
+    <div class="section-label">System Status</div>
+
+    <!-- Time Widget -->
+    <div class="widget-card">
+      <div class="widget-header">
+        <span class="widget-icon">🕐</span>
+        <span class="widget-title">Local Time</span>
+      </div>
+      <div class="widget-value time-value">{{ getCurrentTime() }}</div>
+      <div class="widget-sub">{{ getCurrentDate() }}</div>
+    </div>
+
+    <!-- Connection Widget -->
+    <div class="widget-card">
+      <div class="widget-header">
+        <span class="widget-icon">📡</span>
+        <span class="widget-title">Connection</span>
+      </div>
+      <div class="widget-value connection-status">
+        <span class="status-indicator connected"></span>
+        Connected
+      </div>
+      <div class="widget-sub">WebSocket active</div>
+    </div>
+
+    <!-- Security Widget -->
+    <div class="widget-card">
+      <div class="widget-header">
+        <span class="widget-icon">🔒</span>
+        <span class="widget-title">Security</span>
+      </div>
+      <div class="widget-value">Encrypted</div>
+      <div class="widget-sub">End-to-end secured</div>
+    </div>
+
+    <!-- Storage Widget -->
+    <div class="widget-card">
+      <div class="widget-header">
+        <span class="widget-icon">💾</span>
+        <span class="widget-title">Storage</span>
+      </div>
+      <div class="widget-value">Normal</div>
+      <div class="widget-sub">Messages synced</div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="panel-section quick-actions">
+    <div class="section-label">Quick Actions</div>
+    <button class="quick-action-btn">
+      <span class="action-icon">🔔</span>
+      <span>Notifications</span>
+    </button>
+    <button class="quick-action-btn">
+      <span class="action-icon">📊</span>
+      <span>Activity Log</span>
+    </button>
+    <button class="quick-action-btn">
+      <span class="action-icon">🎨</span>
+      <span>Appearance</span>
+    </button>
+  </div>
+
+  <!-- JARVIS Branding -->
+  <div class="panel-footer">
+    <div class="jarvis-brand">
+      <span class="brand-logo">⚡</span>
+      <span class="brand-name">JARVIS</span>
+      <span class="brand-version">v1.0</span>
+    </div>
+    <div class="brand-tagline">Intelligent Assistant System</div>
+  </div>
+</div>

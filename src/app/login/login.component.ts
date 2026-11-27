@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from '../Bindass/services/AuthService';
+import { AuthService } from '../configs/services/AuthService';
 
 @Component({
   selector: 'app-login',
@@ -21,7 +21,7 @@ export class LoginComponent {
     private fb: FormBuilder
   ) {
     this.loginForm = this.fb.group({
-      username: ['', [Validators.required, Validators.minLength(4)]],
+      email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
     });
   }
@@ -36,14 +36,15 @@ export class LoginComponent {
     }
 
     this.errorMessage = '';
-    const { username, password } = this.loginForm.value;
+    const { email, password } = this.loginForm.value;
 
-    this.auth.login(username, password).subscribe({
-      next: (res: { user: any; token: string }) => {
-        this.auth.setAuthData(res.user, res.token);
+    this.auth.login(email, password).subscribe({
+      next: (res: { user: any; token: string | null }) => {
+        // Token is stored in httpOnly cookie automatically
+        this.auth.setAuthData(res.user);
 
         this.loginForm.reset();
-        this.router.navigate(['/chat']);
+        this.router.navigate(['/chat-box-app']);
       },
       error: () => {
         this.errorMessage = 'Invalid username or password.';
@@ -58,5 +59,13 @@ export class LoginComponent {
   isInvalid(controlName: string): boolean {
     const control = this.loginForm.get(controlName);
     return !!control && control.invalid && (control.touched || control.dirty);
+  }
+
+  get isEmailInvalid() {
+    return this.isInvalid('email');
+  }
+
+  get isPasswordInvalid() {
+    return this.isInvalid('password');
   }
 }

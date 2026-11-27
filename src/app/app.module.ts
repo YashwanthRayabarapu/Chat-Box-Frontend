@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import {HttpClientModule} from "@angular/common/http";
 
 /**
  * Legacy AppModule kept only for compatibility with older tooling.
@@ -6,6 +7,8 @@ import { NgModule } from '@angular/core';
  * All global providers (router, HTTP client, interceptors, initializers)
  * are configured in `app.config.ts`, not here.
  */
-@NgModule({})
+@NgModule({
+  imports: [HttpClientModule]
+})
 export class AppModule { }
 

@@ -1,9 +1,25 @@
-<div class="left">
-    <p>Project Logo</p>
-</div>
-<div class="center">
-    <P> icons can be added here</P>
-</div>
-<div class="right">
-    <p>settings and profile icon</p>
-</div>
+<header class="app-header">
+  <!-- Left -->
+  <div class="header-left">
+    <mat-icon class="app-icon">chat_bubble_outline</mat-icon>
+    <span class="app-title">Chat-Box</span>
+  </div>
+
+  <!-- Center -->
+  <div class="header-center">
+    <mat-icon>search</mat-icon>
+    <input type="text" placeholder="Search conversations..." />
+  </div>
+
+  <!-- Right -->
+  <div class="header-right">
+    <span class="user-name">{{ displayName }}</span>
+    <div class="profile-section" (click)="logout()" title="Click to logout">
+      <img *ngIf="avatarUrl" [src]="avatarUrl" alt="profile" class="profile-avatar" />
+      <div *ngIf="!avatarUrl" class="profile-avatar-placeholder">
+        {{ displayName.charAt(0).toUpperCase() }}
+      </div>
+      <mat-icon class="logout-icon">logout</mat-icon>
+    </div>
+  </div>
+</header>

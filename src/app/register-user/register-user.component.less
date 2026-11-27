@@ -1,138 +1,242 @@
-.container {
-    height: 100vh;
-    width: 100%;
-    background: linear-gradient(180deg, #00070d, #0066ff);
-    display: flex;
-    justify-content: center;
-    align-items: center;
+@import "styles.less";
+
+.jarvis-auth-container {
+  height: 100vh;
+  width: 100%;
+  background: @jarvis-bg-primary;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  overflow: auto;
+  padding: 20px;
 }
 
-/* Glass Card */
-.card {
-    width: 350px;
-    padding: 40px 30px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 18px;
-    backdrop-filter: blur(15px);
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
-    transform-style: preserve-3d;
-    transition: 0.3s;
-    position: relative;
-    color: white;
+.jarvis-auth-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+}
 
-    h2 {
-        margin-bottom: 20px;
-        text-align: center;
-        font-weight: 600;
-        color: #fff;
-    }
+.auth-card {
+  position: relative;
+  z-index: 1;
+  width: 440px;
+  padding: 40px;
+  background: @jarvis-bg-secondary;
+  border: 1px solid @jarvis-border;
+  border-radius: 20px;
+  box-shadow: 0 0 60px rgba(0, 212, 255, 0.1);
+  animation: cardFadeIn 0.5s ease-out;
+}
 
-    .form-group {
-        margin-bottom: 15px;
-        display: flex;
-        flex-direction: column;
+@keyframes cardFadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
-        label {
-            margin-bottom: 6px;
-            color: #fff;
-            font-size: 14px;
-        }
+.auth-card-wide {
+  width: 520px;
+}
 
-        input {
-            padding: 12px;
-            background: rgba(255, 255, 255, 0.15);
-            border: 1px solid rgba(255, 255, 255, 0.7);
-            border-radius: 8px;
-            color: white;
-            outline: none;
-            font-size: 14px;
-            transition: 0.3s;
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
 
-            &:focus {
-                border-color: #fff;
-                background: rgba(255, 255, 255, 0.25);
-            }
-        }
-    }
+.brand-logo {
+  font-size: 24px;
+}
 
-    .image-upload {
-        margin-bottom: 15px;
-        text-align: center;
+.brand-name {
+  font-size: 22px;
+  font-weight: 700;
+  color: @jarvis-accent-blue;
+  letter-spacing: 3px;
+  animation: jarvisGlow 3s ease-in-out infinite;
+}
 
-        img {
-            width: 90px;
-            height: 90px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid rgba(255, 255, 255, 0.7);
-            margin-bottom: 10px;
-        }
+.auth-title {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: @jarvis-text-primary;
+  margin: 0 0 6px;
+}
 
-        input[type="file"] {
-            font-size: 14px;
-            color: #fff;
-        }
+.auth-subtitle {
+  text-align: center;
+  font-size: 14px;
+  color: @jarvis-text-secondary;
+  margin: 0 0 24px;
+}
 
-        label {
-          margin-bottom: 6px;
-          color: #fff;
-          font-size: 14px;
-        }
-    }
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 
-    button {
-        width: 100%;
-        padding: 12px;
-        background-color: white;
-        border-radius: 8px;
-        border: none;
-        font-size: 16px;
-        cursor: pointer;
-        margin-top: 10px;
-        transition: 0.3s;
-        color: #3da6e7;
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
 
-        &:hover {
-            background: rgba(255, 255, 255, 0.35);
-            color: white;
-        }
-    }
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 
-    .logo {
-        width: 100px;
-        position: absolute;
-        top: -50px;
-        right: -40px;
-        transform: translateZ(40px);
-        pointer-events: none;
-    }
+.form-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: @jarvis-text-secondary;
+}
 
-    .login-box {
-        margin-top: 15px;
-        text-align: center;
-        color: #fff;
-        font-size: 14px;
+.form-input {
+  padding: 10px 14px;
+  background: @jarvis-bg-tertiary;
+  border: 1px solid @jarvis-border;
+  border-radius: 8px;
+  color: @jarvis-text-primary;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+}
 
-        a {
-            color: #fff;
-            margin-left: 5px;
-            text-decoration: underline;
-            cursor: pointer;
-            font-weight: 500;
+.form-input::placeholder {
+  color: @jarvis-text-muted;
+}
 
-            &:hover {
-                color: #d6eaff;
-            }
-        }
-    }
+.form-input:focus {
+  border-color: @jarvis-accent-blue;
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.1);
+}
 
-    .error {
-        margin-top: 12px;
-        background: rgba(255, 0, 0, 0.25);
-        padding: 10px;
-        border-radius: 8px;
-        text-align: center;
-        color: #fff;
-        font-size: 13px;
-    }
+.form-error {
+  font-size: 11px;
+  color: @jarvis-danger;
+}
+
+.image-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.upload-area {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 2px dashed @jarvis-border;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  overflow: hidden;
+  background: @jarvis-bg-tertiary;
+}
+
+.upload-area:hover {
+  border-color: @jarvis-accent-blue;
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.1);
+}
+
+.preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: @jarvis-text-muted;
+}
+
+.upload-icon {
+  font-size: 24px;
+}
+
+.upload-text {
+  font-size: 11px;
+}
+
+.auth-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, @jarvis-accent-blue, @jarvis-accent-purple);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+  margin-top: 6px;
+}
+
+.auth-btn:hover:not(:disabled) {
+  box-shadow: 0 0 25px rgba(0, 212, 255, 0.4);
+  transform: translateY(-1px);
+}
+
+.auth-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-icon {
+  font-size: 16px;
+}
+
+.auth-footer {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 14px;
+  color: @jarvis-text-secondary;
+}
+
+.auth-link {
+  color: @jarvis-accent-blue;
+  margin-left: 6px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.auth-link:hover {
+  text-shadow: 0 0 8px @jarvis-accent-glow;
+}
+
+.auth-error {
+  padding: 10px 14px;
+  background: rgba(255, 82, 82, 0.1);
+  border: 1px solid rgba(255, 82, 82, 0.2);
+  border-radius: 8px;
+  color: @jarvis-danger;
+  font-size: 13px;
+  text-align: center;
 }

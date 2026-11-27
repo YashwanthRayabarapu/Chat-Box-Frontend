@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AuthService } from './Bindass/services/AuthService';
+import { AuthService } from './configs/services/AuthService';
 import { RouterOutlet } from '@angular/router';
 
 @Component({

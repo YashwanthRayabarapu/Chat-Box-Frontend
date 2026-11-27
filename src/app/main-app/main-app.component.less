@@ -1,32 +1,118 @@
 @import "styles.less";
 
-.main {
-    height: @viewport-height;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+.jarvis-main {
+  height: 100vh;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  background: @jarvis-bg-primary;
+  position: relative;
 }
 
-.header-section {
-    height: @default-header;
-    border-radius: 10px;
-    box-shadow: 0 0 1px #070d1a45, 0 3px 14px #040c1d17, 0 1px 1px #040a150a !important;
-    flex-shrink: 0;
-    min-height: 40px;
-    background: linear-gradient(to right, #30cfd0, #8f39f7);
+/* Background grid effect */
+.jarvis-main::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: 0;
 }
 
-.body-section {
-    height: calc(@viewport-height - @default-header);
-    display: flex;
-    flex-direction: row;
-    flex: 1;
-    overflow: hidden;
+/* Left Sidebar */
+.jarvis-sidebar {
+  width: 260px;
+  min-width: 260px;
+  height: 100vh;
+  background: @jarvis-bg-secondary;
+  border-right: 1px solid @jarvis-border;
+  display: flex;
+  flex-direction: column;
+  z-index: 1;
+  overflow: hidden;
 }
 
-.sidebar-style {
-    width: 25%;
-    padding-right: 5px;
-    display: flex;
-    flex-direction: column;
+/* Center Content */
+.jarvis-center {
+  flex: 1;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 1;
+  position: relative;
+}
+
+.jarvis-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.jarvis-chat-view {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Right Panel */
+.jarvis-right-panel {
+  width: 300px;
+  min-width: 300px;
+  height: 100vh;
+  background: @jarvis-bg-secondary;
+  border-left: 1px solid @jarvis-border;
+  display: flex;
+  flex-direction: column;
+  z-index: 1;
+  overflow-y: auto;
+}
+
+/* Welcome Screen */
+.jarvis-welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 40px;
+}
+
+
+.welcome-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, @jarvis-accent-blue, @jarvis-accent-purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: jarvisPulse 3s ease-in-out infinite;
+  margin-bottom: 8px;
+}
+
+.welcome-icon {
+  font-size: 48px;
+}
+
+.welcome-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: @jarvis-text-primary;
+  text-align: center;
+  animation: jarvisGlow 3s ease-in-out infinite;
+}
+
+.welcome-subtitle {
+  font-size: 16px;
+  color: @jarvis-text-secondary;
+  text-align: center;
+  max-width: 400px;
 }

@@ -1,37 +1,42 @@
-<div class="container">
-    <div class="card">
-        <h2>Login</h2>
-
-        <form [formGroup]="loginForm" (ngSubmit)="login()" method="post">
-
-            <div class="form-group">
-                <label>Usaername</label>
-                <input type="text" formControlName="username" autocomplete="username" />
-                <div *ngIf="isInvalid('username')" class="error">
-                    Username must be at least 4 characters.
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" formControlName="password" autocomplete="current-password" />
-                <div *ngIf="isInvalid('password')" class="error">
-                    Password must be at least 6 characters.
-                </div>
-            </div>
-
-            <button type="submit" [disabled]="loginForm.invalid">
-                Login
-            </button>
-
-            <div *ngIf="errorMessage" class="error">
-                {{ errorMessage }}
-            </div>
-        </form>
-
-        <div class="register-box" style="justify-content: space-between;">
-            <span>Don't have an account?</span>
-            <a routerLink="/register">Register</a>
-        </div>
+<div class="jarvis-auth-container">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-logo">⚡</span>
+      <span class="brand-name">JARVIS</span>
     </div>
+    <h2 class="auth-title">Welcome Back</h2>
+    <p class="auth-subtitle">Sign in to access your encrypted channels</p>
+
+    <form [formGroup]="loginForm" (ngSubmit)="login()" method="post" class="auth-form">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" formControlName="email" autocomplete="email" placeholder="Enter your email" class="form-input" />
+        <div *ngIf="isEmailInvalid" class="form-error">
+          Please enter a valid email address.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" formControlName="password" autocomplete="current-password" placeholder="Enter your password" class="form-input" />
+        <div *ngIf="isPasswordInvalid" class="form-error">
+          Password must be at least 6 characters.
+        </div>
+      </div>
+
+      <button type="submit" [disabled]="loginForm.invalid" class="auth-btn">
+        <span class="btn-icon">→</span>
+        Sign In
+      </button>
+
+      <div *ngIf="errorMessage" class="auth-error">
+        {{ errorMessage }}
+      </div>
+    </form>
+
+    <div class="auth-footer">
+      <span>Don't have an account?</span>
+      <a routerLink="/register" class="auth-link">Register</a>
+    </div>
+  </div>
 </div>

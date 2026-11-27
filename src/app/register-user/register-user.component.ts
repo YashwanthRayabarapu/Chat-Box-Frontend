@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { AuthService } from '../Bindass/services/AuthService';
+import { AuthService } from '../configs/services/AuthService';
 
 @Component({
   selector: 'app-register-user',
@@ -28,7 +28,7 @@ export class RegisterUserComponent {
       mobile: ['', [Validators.required, Validators.pattern(/^[0-9]{8,15}$/)]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', [Validators.required]],
-      email: ['', [Validators.email]],
+      email: ['', [Validators.required, Validators.email]],
       // image is handled separately via FileReader; can be extended to file upload later
     }, { validators: this.passwordMatchValidator.bind(this) });
   }
@@ -68,11 +68,12 @@ export class RegisterUserComponent {
 
     this.errorMessage = '';
 
-    const { name, username, mobile, password } = this.registerForm.value;
+    const { name, username, mobile, password, email } = this.registerForm.value;
 
-    this.auth.register(mobile, username, name, password).subscribe({
-      next: (res: { user: any; token: string }) => {
-        this.auth.setAuthData(res.user, res.token);
+    this.auth.register(mobile, username, name, email || '', password).subscribe({
+      next: (res: { user: any; token: string | null }) => {
+        // Token is stored in httpOnly cookie automatically
+        this.auth.setAuthData(res.user);
         this.registerForm.reset();
         this.router.navigate(['/chat-box-app']);
       },
@@ -110,5 +111,10 @@ export class RegisterUserComponent {
     };
 
     reader.readAsDataURL(file);
+  }
+
+  triggerFileUpload(): void {
+    const fileInput = document.getElementById('fileInput') as HTMLInputElement;
+    fileInput?.click();
   }
 }

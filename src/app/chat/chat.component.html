@@ -1,16 +1,74 @@
-<div class="chat-container">
-    <div class="messages" #scrollContainer>
-        <div class="message" *ngFor="let msg of messages">
-            <strong>User {{ msg.senderId }}:</strong>
-            <span>{{ msg.content }}</span><!-- use [innerHTML]="msg.content" -->
-            <small class="time">{{ msg.timestamp || '' }}</small>
+<div class="jarvis-chat">
+  <!-- Chat Header -->
+  <div class="chat-header">
+    <div class="chat-header-info">
+      <span class="chat-icon">💬</span>
+      <span class="chat-title">Encrypted Channel</span>
+    </div>
+    <div class="chat-header-status">
+      <span class="status-indicator connected"></span>
+      <span class="status-text">Secure Connection</span>
+    </div>
+  </div>
+
+  <!-- Messages Area -->
+  <div class="messages" #scrollContainer (scroll)="onScroll()">
+    @if (loadingMore) {
+      <div class="loading-more">
+        <div class="loading-dots">
+          <span></span><span></span><span></span>
         </div>
-    </div>
+        <span>Loading older messages...</span>
+      </div>
+    }
+    @if (loading) {
+      <div class="loading-messages">
+        <div class="loading-spinner"></div>
+        <span>Establishing connection...</span>
+      </div>
+    } @else if (messages.length === 0) {
+      <div class="no-messages">
+        <span class="no-msg-icon">🔐</span>
+        <p class="no-msg-title">Secure Channel Ready</p>
+        <small class="no-msg-sub">Send the first encrypted message</small>
+      </div>
+    } @else {
+      @for (msg of messages; track msg.uuid || $index) {
+        <div class="message-wrapper" [class.sent]="msg.isMine" [class.received]="!msg.isMine">
+          <div class="message-bubble">
+            @if (!msg.isMine) {
+              <div class="sender-name">{{ msg.senderName || 'User' }}</div>
+            }
+            <div class="message-content">{{ msg.content }}</div>
+            <div class="message-meta">
+              <span class="message-time">{{ formatTime(msg.timestamp) }}</span>
+              @if (msg.isMine) {
+                <span class="message-status" title="Sent and saved on server" aria-label="Sent and saved on server">✓</span>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
 
-    <div class="input-box">
-        <input type="text" [(ngModel)]="messageInput" placeholder="Type a message..." id="messageInput"
-            (keyup.enter)="send()">
-        <button (click)="send()" title="Add User">Send</button>
+  <!-- Input Area -->
+  <div class="input-area">
+    <div class="input-container">
+      <button class="input-action-btn" title="Voice Message">
+        <span class="action-icon">🎤</span>
+      </button>
+      <input 
+        type="text" 
+        [(ngModel)]="messageInput" 
+        placeholder="Type an encrypted message..." 
+        (keydown)="onKeydown($event)"
+        [disabled]="!roomId"
+        class="message-input"
+      />
+      <button (click)="send()" [disabled]="!messageInput.trim() || !roomId || sending" class="send-btn">
+        <span class="send-icon">➤</span>
+      </button>
     </div>
-
+  </div>
 </div>

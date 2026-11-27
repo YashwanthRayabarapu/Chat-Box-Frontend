@@ -1,7 +1,101 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global styles — JARVIS Dark Theme */
 @viewport-height: 100vh;
-@default-header: 40px;
+@default-header: 0px;
 
+/* JARVIS Color Palette */
+@jarvis-bg-primary: #0a0e17;
+@jarvis-bg-secondary: #0d1b2a;
+@jarvis-bg-tertiary: #1b2838;
+@jarvis-bg-card: rgba(13, 27, 42, 0.85);
+@jarvis-accent-blue: #00d4ff;
+@jarvis-accent-glow: rgba(0, 212, 255, 0.35);
+@jarvis-accent-glow-strong: rgba(0, 212, 255, 0.6);
+@jarvis-accent-purple: #8f39f7;
+@jarvis-text-primary: #e0f7ff;
+@jarvis-text-secondary: #8899aa;
+@jarvis-text-muted: #4a5f7a;
+@jarvis-border: rgba(0, 212, 255, 0.15);
+@jarvis-border-hover: rgba(0, 212, 255, 0.4);
+@jarvis-success: #00e676;
+@jarvis-danger: #ff5252;
+@jarvis-online: #00e676;
+@jarvis-offline: #546e7a;
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body { 
+  height: 100%; 
+  width: 100%;
+  background: @jarvis-bg-primary;
+  color: @jarvis-text-primary;
+}
+
+body { 
+  margin: 0; 
+  font-family: 'Roboto', 'Segoe UI', 'Helvetica Neue', sans-serif;
+  background: @jarvis-bg-primary;
+  overflow: hidden;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: @jarvis-text-muted;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: @jarvis-accent-blue;
+}
+
+/* JARVIS glow animation */
+@keyframes jarvisPulse {
+  0%, 100% { box-shadow: 0 0 5px @jarvis-accent-glow, 0 0 10px rgba(0, 212, 255, 0.1); }
+  50% { box-shadow: 0 0 15px @jarvis-accent-glow, 0 0 30px rgba(0, 212, 255, 0.2); }
+}
+
+@keyframes jarvisGlow {
+  0%, 100% { text-shadow: 0 0 5px @jarvis-accent-glow; }
+  50% { text-shadow: 0 0 15px @jarvis-accent-glow-strong, 0 0 30px rgba(0, 212, 255, 0.2); }
+}
+
+/* Responsive design */
+@media (max-width: 1024px) {
+  .jarvis-right-panel {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .body-section {
+    flex-direction: column !important;
+  }
+  
+  .jarvis-sidebar {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 200px !important;
+  }
+  
+  app-content-panel {
+    width: 100% !important;
+    height: 60% !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .jarvis-sidebar {
+    display: none !important;
+  }
+}

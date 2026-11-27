@@ -1,10 +1,44 @@
 @import "../../styles.less";
 
 .content-panel {
-    border-radius: 10px;
-    box-shadow: 0 0 1px #070d1a45, 0 3px 14px #040c1d17, 0 1px 1px #040a150a !important;
     display: flex;
     flex-direction: column;
-    width: 100%;
     height: 100%;
+    width: 100%;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 0 1px #070d1a45,
+        0 3px 14px #040c1d17,
+        0 1px 1px #040a150a !important;
+    overflow: hidden;
+}
+
+.empty-chat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background: #fafafa;
+}
+
+.empty-chat-content {
+    text-align: center;
+    color: #6b6b6b;
+}
+
+.empty-icon {
+    margin-bottom: 16px;
+}
+
+.empty-chat-content h2 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 500;
+    color: #333;
+}
+
+.empty-chat-content p {
+    margin: 0;
+    font-size: 14px;
+    color: #999;
 }
