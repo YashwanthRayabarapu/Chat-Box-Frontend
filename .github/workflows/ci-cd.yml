@@ -30,6 +30,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build local frontend image
         run: docker --context desktop-linux build --pull -t chat-frontend:${{ github.sha }} -t chat-frontend:local .
+      - name: Load frontend image into Kubernetes
+        run: .\load-local-image.ps1 -Image "chat-frontend:${{ github.sha }}"
+        shell: pwsh
       - name: Roll out frontend
         run: |
           kubectl set image deployment/chat-frontend chat-frontend=chat-frontend:${{ github.sha }} --namespace chat-box
