@@ -1,0 +1,36 @@
+name: Chat frontend CI/CD
+
+on:
+  push:
+    branches: [master, LoginAndRegisterForm, loginandregisterform]
+  pull_request:
+    branches: [master, LoginAndRegisterForm, loginandregisterform]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build:prod
+
+  deploy-local:
+    if: github.event_name != 'pull_request'
+    needs: verify
+    runs-on: [self-hosted, windows, x64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build local frontend image
+        run: docker --context desktop-linux build --pull -t chat-frontend:${{ github.sha }} -t chat-frontend:local .
+      - name: Roll out frontend
+        run: |
+          kubectl set image deployment/chat-frontend chat-frontend=chat-frontend:${{ github.sha }} --namespace chat-box
+          kubectl rollout status deployment/chat-frontend --namespace chat-box --timeout=5m
