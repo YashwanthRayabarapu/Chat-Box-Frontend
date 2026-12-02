@@ -1,5 +1,5 @@
 {
-  "name": "angular-training",
+  "name": "chat-box-frontend",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
@@ -11,7 +11,7 @@
     "build:prod": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:Angular-Training": "node dist/angular-training/server/server.mjs"
+    "serve:ssr:chat-box-frontend": "node dist/chat-box-frontend/server/server.mjs"
   },
   "private": true,
   "dependencies": {

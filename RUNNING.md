@@ -16,6 +16,6 @@ npm ci
 npm run build:prod
 ```
 
-Deploy the generated browser files from `dist/angular-training/browser` behind HTTPS. Production uses the current page origin for REST and SockJS. Route API requests and `/chatBox/**` to the backend through the same public origin; this also allows the secure authentication cookie to be sent without cross-site cookie configuration. Set the backend `CORS_ALLOWED_ORIGINS` to the deployed frontend origin.
+Deploy the generated browser files from `dist/chat-box-frontend/browser` behind HTTPS. Production uses the current page origin for REST and SockJS. Route API requests and `/chatBox/**` to the backend through the same public origin; this also allows the secure authentication cookie to be sent without cross-site cookie configuration. Set the backend `CORS_ALLOWED_ORIGINS` to the deployed frontend origin.
 
 `npm run start:prod` is for serving the production Angular configuration locally; production deployments should serve the production build output.
